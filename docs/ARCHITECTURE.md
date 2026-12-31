@@ -44,7 +44,7 @@ flowchart TD
     SPLIT --> PROC[(data/processed/*.parquet)]
     SPLIT --> DEMO[(data/sample/demo_food_reviews_500.csv)]
     PROC --> TRAIN[scripts/train.py]
-    TRAIN --> CV["5-fold StratifiedKFold Benchmark: NB vs LogReg vs LinearSVC"]
+    TRAIN --> CV["3-fold StratifiedKFold Benchmark: NB vs LogReg vs LinearSVC"]
     CV --> BEST["Save Best Pipeline < 50 MB"]
     BEST --> JOBLIB[(models/sentiment_logreg_v1.joblib)]
     BEST --> META[(models/model_metadata.json)]

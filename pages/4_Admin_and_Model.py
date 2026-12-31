@@ -106,7 +106,7 @@ else:
 
     bench = meta.get("benchmark", [])
     if bench:
-        st.subheader("5-Fold StratifiedKFold Benchmark Comparison")
+        st.subheader(f"{int(meta.get('cv_folds', 3))}-Fold StratifiedKFold Benchmark Comparison")
         st.dataframe(pd.DataFrame(bench), width="stretch", hide_index=True)
 
     with st.expander("Dataset Splits & Hyperparameters"):

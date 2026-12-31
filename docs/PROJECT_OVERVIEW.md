@@ -17,7 +17,7 @@ It transforms raw, high-volume customer review feedback (trained on the **Amazon
 1. **Zero-Cost, Single-Stack Deployment:** Ship a complete interactive dashboard, live analyzer, explorer, and admin console with Streamlit alone—no separate Node/React server or paid cloud tier required.
 2. **Offline-First Core:** All core ML inference, database persistence, authentication, and visualization run 100% locally with zero API keys required. Optional `GEMINI_API_KEY` and `HF_TOKEN` integrations remain cleanly env-gated.
 3. **Explainable & Trustworthy NLP:** Favor a transparent, fast, calibrated TF-IDF + linear model (`< 50 MB` artifact) over opaque heavy transformers for baseline production inference, providing exact per-token attribution in milliseconds.
-4. **Leakage-Free ML Rigor:** Deduplicate reviews on `(ProductId, normalized_text)` before stratified splitting, preserve negation tokens (`not`, `no`, `never`, `don't`, `won't`, `can't`), and benchmark multiple estimators via 5-fold stratified cross-validation.
+4. **Leakage-Free ML Rigor:** Deduplicate reviews on `(ProductId, normalized_text)` before stratified splitting, preserve negation tokens (`not`, `no`, `never`, `don't`, `won't`, `can't`), and benchmark multiple estimators via 3-fold stratified cross-validation.
 5. **Security by Default:** Hash passwords with `bcrypt`, prevent raw HTML injection of user reviews, cap uploads (`<= 50 MB`, `<= 25,000 rows`), and neutralize CSV formula injection (`=`, `+`, `-`, `@`) on export.
 
 ## Target Users
