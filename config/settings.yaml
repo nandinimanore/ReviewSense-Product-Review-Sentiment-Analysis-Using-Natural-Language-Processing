@@ -1,0 +1,157 @@
+app:
+  name: "ReviewSense"
+  tagline: "Product Review Sentiment Analysis Using Natural Language Processing"
+  version: "1.0.0"
+
+uploads:
+  max_file_size_mb: 50
+  max_rows: 25000
+  allowed_extensions:
+    - ".csv"
+
+ml:
+  model_path: "models/sentiment_logreg_v1.joblib"
+  metadata_path: "models/model_metadata.json"
+  mismatch_threshold: 0.55
+  label_map:
+    0: "negative"
+    1: "neutral"
+    2: "positive"
+  score_to_label:
+    1: 0
+    2: 0
+    3: 1
+    4: 2
+    5: 2
+
+database:
+  default_sqlite_path: "data/reviewsense.db"
+  demo_seed_csv: "data/sample/demo_food_reviews_500.csv"
+  demo_workspace_name: "Amazon Fine Food — Demo Catalog"
+
+aspects:
+  taste:
+    - taste
+    - tasty
+    - tasteless
+    - bitter
+    - sweet
+    - sour
+    - salty
+    - delicious
+    - yummy
+    - bland
+    - aftertaste
+    - awful taste
+  flavor:
+    - flavor
+    - flavour
+    - flavorful
+    - flavored
+    - aroma
+    - scent
+    - smell
+    - smoky
+    - spicy
+    - rich
+    - savory
+    - vanilla
+    - chocolate
+  freshness:
+    - fresh
+    - freshness
+    - stale
+    - expired
+    - expiry
+    - expiration
+    - mold
+    - moldy
+    - rancid
+    - soggy
+    - crisp
+    - crunchy
+  quality:
+    - quality
+    - premium
+    - defective
+    - authentic
+    - organic
+    - natural
+    - fake
+    - terrible
+    - excellent
+    - consistent
+    - inconsistent
+    - ruined
+  packaging:
+    - package
+    - packaging
+    - packaged
+    - box
+    - bag
+    - sealed
+    - seal
+    - crushed
+    - broken
+    - leaked
+    - leaking
+    - dented
+    - spilled
+    - jar
+    - bottle
+    - wrapper
+  delivery:
+    - delivery
+    - delivered
+    - shipping
+    - shipped
+    - ship
+    - arrived
+    - arrive
+    - late
+    - fast
+    - quick
+    - slow
+    - delayed
+    - transit
+    - damaged in shipping
+  price:
+    - price
+    - priced
+    - expensive
+    - cheap
+    - cheaper
+    - affordable
+    - overpriced
+    - cost
+    - costly
+    - budget
+    - refund
+  value:
+    - value
+    - worth
+    - money
+    - bargain
+    - deal
+    - ripoff
+    - rip-off
+    - waste
+    - quantity
+    - portion
+    - size
+  ingredients:
+    - ingredient
+    - ingredients
+    - sugar
+    - sodium
+    - fat
+    - calorie
+    - calories
+    - gluten
+    - preservative
+    - preservatives
+    - artificial
+    - caffeine
+    - protein
+    - fiber
+    - oil

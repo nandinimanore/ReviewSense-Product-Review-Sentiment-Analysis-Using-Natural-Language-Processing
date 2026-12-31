@@ -1,0 +1,301 @@
+Id,ProductId,UserId,ProfileName,HelpfulnessNumerator,HelpfulnessDenominator,Score,Time,Summary,Text
+100,B00SYN001,USYN0100,Tester 100,2,6,1,1727960400,Damaged in shipping,Box arrived crushed and spilled inside. Terrible packaging and completely ruined quality. I asked for a refund right away.
+46,B00SYN001,USYN0046,Tester 46,3,5,1,1733943600,Not worth the money,"Don't waste your money here. Artificial flavor, too much sugar, and the bag was barely half full. Very disappointed."
+162,B00SYN004,USYN0162,Tester 162,2,6,3,1725490800,Standard product,Neither great nor bad. Seal was intact and delivery took four days. Does the job without standing out.
+1,B00SYN006,USYN0001,Tester 1,2,6,5,1705230000,Terrible Wildflower Raw Honey,"I really did not like this Wildflower Raw Honey. The taste was bitter and stale, and the packaging arrived broken.<br />Never buying again."
+172,B00SYN002,USYN0172,Tester 172,2,3,3,1705323600,Mixed feelings,"Good value for money and fresh enough, but the flavor is slightly bland. Might buy again if it is on sale."
+209,B00SYN006,USYN0209,Tester 209,6,8,4,1725321600,Absolutely delicious!,This Wildflower Raw Honey is super fresh and rich in flavor! Arrived fast in sturdy packaging. Worth every penny and great value.
+205,B00SYN001,USYN0205,Tester 205,0,9,4,1730152800,"Fast shipping, amazing taste","Delivered early and sealed perfectly. Crisp texture, sweet natural flavor, and affordable price. Highly recommend to everyone."
+110,B00SYN004,USYN0110,Tester 110,1,6,3,1732240800,Mixed feelings,"Good value for money and fresh enough, but the flavor is slightly bland. Might buy again if it is on sale."
+122,B00SYN001,USYN0122,Tester 122,1,4,3,1734627600,Standard product,Neither great nor bad. Seal was intact and delivery took four days. Does the job without standing out.
+273,B00SYN001,USYN0273,Tester 273,3,9,4,1732075200,Exceeded expectations,Excellent quality and generous portion size. Freshness is top notch and my whole family enjoys it every morning. See https://example.com
+131,B00SYN005,USYN0131,Tester 131,1,6,3,1730962800,Acceptable daily option,"Ingredients look reasonable and the portion size is fair. A bit dry in texture, yet usable for everyday recipes."
+250,B00SYN005,USYN0250,Tester 250,4,11,4,1720220400,Five stars all around,"Delicious, consistent, and never disappoints. Great bargain deal for premium quality. Zero complaints about delivery or packaging."
+272,B00SYN001,USYN0272,Tester 272,7,8,4,1722672000,Absolutely delicious!,This Artisan Roast Coffee is super fresh and rich in flavor! Arrived fast in sturdy packaging. Worth every penny and great value.
+58,B00SYN001,USYN0058,Tester 58,2,6,2,1709884800,Terrible Artisan Roast Coffee,"I really did not like this Artisan Roast Coffee. The taste was bitter and stale, and the packaging arrived broken.<br />Never buying again."
+218,B00SYN006,USYN0218,Tester 218,4,10,4,1716879600,Exceeded expectations,Excellent quality and generous portion size. Freshness is top notch and my whole family enjoys it every morning. See https://example.com
+136,B00SYN004,USYN0136,Tester 136,3,5,3,1734591600,Acceptable daily option,"Ingredients look reasonable and the portion size is fair. A bit dry in texture, yet usable for everyday recipes."
+252,B00SYN003,USYN0252,Tester 252,2,10,5,1716667200,Absolutely delicious!,This Sea Salt Dark Chocolate is super fresh and rich in flavor! Arrived fast in sturdy packaging. Worth every penny and great value.
+80,B00SYN005,USYN0080,Tester 80,2,6,1,1714554000,Awful flavor,This does not taste authentic at all. Bland aftertaste and awful smell. Won't recommend this poor quality product to anyone.
+296,B00SYN003,USYN0296,Tester 296,1,11,4,1709481600,Exceeded expectations,Excellent quality and generous portion size. Freshness is top notch and my whole family enjoys it every morning. See https://example.com
+192,B00SYN006,USYN0192,Tester 192,2,6,3,1732240800,Just okay,"The Wildflower Raw Honey is decent for the price. Not amazing, not terrible. Flavor is mild and shipping was standard."
+57,B00SYN004,USYN0057,Tester 57,3,7,1,1708243200,Awful flavor,This does not taste authentic at all. Bland aftertaste and awful smell. Won't recommend this poor quality product to anyone.
+105,B00SYN003,USYN0105,Tester 105,2,6,3,1729684800,Just okay,"The Sea Salt Dark Chocolate is decent for the price. Not amazing, not terrible. Flavor is mild and shipping was standard."
+289,B00SYN001,USYN0289,Tester 289,2,8,5,1726830000,Exceeded expectations,Excellent quality and generous portion size. Freshness is top notch and my whole family enjoys it every morning. See https://example.com
+267,B00SYN001,USYN0267,Tester 267,1,10,5,1714521600,Exceeded expectations,Excellent quality and generous portion size. Freshness is top notch and my whole family enjoys it every morning. See https://example.com
+249,B00SYN006,USYN0249,Tester 249,7,11,4,1715076000,Best quality ever,Loved the authentic aroma and smooth taste. Clean organic ingredients with no artificial aftertaste. Will definitely buy again!
+98,B00SYN004,USYN0098,Tester 98,2,6,1,1715644800,Stale and overpriced,Not fresh at all and way too expensive for such a small jar. Delivery was delayed by a week and the seal was leaking.
+293,B00SYN002,USYN0293,Tester 293,4,9,5,1721685600,Five stars all around,"Delicious, consistent, and never disappoints. Great bargain deal for premium quality. Zero complaints about delivery or packaging."
+60,B00SYN006,USYN0060,Tester 60,4,6,1,1720504800,Stale and overpriced,Not fresh at all and way too expensive for such a small jar. Delivery was delayed by a week and the seal was leaking.
+70,B00SYN005,USYN0070,Tester 70,4,9,2,1717981200,Damaged in shipping,Box arrived crushed and spilled inside. Terrible packaging and completely ruined quality. I asked for a refund right away.
+245,B00SYN001,USYN0245,Tester 245,1,12,5,1707552000,"Fast shipping, amazing taste","Delivered early and sealed perfectly. Crisp texture, sweet natural flavor, and affordable price. Highly recommend to everyone."
+227,B00SYN006,USYN0227,Tester 227,6,10,5,1730944800,Exceeded expectations,Excellent quality and generous portion size. Freshness is top notch and my whole family enjoys it every morning. See https://example.com
+151,B00SYN006,USYN0151,Tester 151,0,4,3,1724547600,Standard product,Neither great nor bad. Seal was intact and delivery took four days. Does the job without standing out.
+23,B00SYN004,USYN0023,Tester 23,5,7,2,1704279600,Stale and overpriced,Not fresh at all and way too expensive for such a small jar. Delivery was delayed by a week and the seal was leaking.
+143,B00SYN005,USYN0143,Tester 143,2,5,3,1723287600,Just okay,"The Almond Butter Crunchy is decent for the price. Not amazing, not terrible. Flavor is mild and shipping was standard."
+71,B00SYN001,USYN0071,Tester 71,5,8,1,1715346000,Damaged in shipping,Box arrived crushed and spilled inside. Terrible packaging and completely ruined quality. I asked for a refund right away.
+139,B00SYN001,USYN0139,Tester 139,1,5,3,1714118400,Standard product,Neither great nor bad. Seal was intact and delivery took four days. Does the job without standing out.
+194,B00SYN001,USYN0194,Tester 194,1,6,3,1714539600,Just okay,"The Artisan Roast Coffee is decent for the price. Not amazing, not terrible. Flavor is mild and shipping was standard."
+182,B00SYN003,USYN0182,Tester 182,1,4,3,1730934000,Average quality,"Packaging was fine and it arrived on time. Taste is okay, though nothing special compared to other brands I have tried."
+287,B00SYN004,USYN0287,Tester 287,7,10,5,1711533600,Five stars all around,"Delicious, consistent, and never disappoints. Great bargain deal for premium quality. Zero complaints about delivery or packaging."
+219,B00SYN001,USYN0219,Tester 219,7,9,4,1711011600,Five stars all around,"Delicious, consistent, and never disappoints. Great bargain deal for premium quality. Zero complaints about delivery or packaging."
+157,B00SYN006,USYN0157,Tester 157,2,6,3,1726653600,Mixed feelings,"Good value for money and fresh enough, but the flavor is slightly bland. Might buy again if it is on sale."
+36,B00SYN001,USYN0036,Tester 36,3,8,2,1719795600,Terrible Artisan Roast Coffee,"I really did not like this Artisan Roast Coffee. The taste was bitter and stale, and the packaging arrived broken.<br />Never buying again."
+135,B00SYN002,USYN0135,Tester 135,1,3,3,1728482400,Average quality,"Packaging was fine and it arrived on time. Taste is okay, though nothing special compared to other brands I have tried."
+236,B00SYN002,USYN0236,Tester 236,1,11,5,1734649200,Five stars all around,"Delicious, consistent, and never disappoints. Great bargain deal for premium quality. Zero complaints about delivery or packaging."
+9,B00SYN001,USYN0009,Tester 9,2,9,2,1731913200,Not worth the money,"Don't waste your money here. Artificial flavor, too much sugar, and the bag was barely half full. Very disappointed."
+134,B00SYN006,USYN0134,Tester 134,0,4,3,1715850000,Average quality,"Packaging was fine and it arrived on time. Taste is okay, though nothing special compared to other brands I have tried."
+230,B00SYN002,USYN0230,Tester 230,4,9,4,1704391200,Exceeded expectations,Excellent quality and generous portion size. Freshness is top notch and my whole family enjoys it every morning. See https://example.com
+90,B00SYN003,USYN0090,Tester 90,1,8,1,1710172800,Not worth the money,"Don't waste your money here. Artificial flavor, too much sugar, and the bag was barely half full. Very disappointed."
+33,B00SYN006,USYN0033,Tester 33,2,5,1,1707051600,Terrible Wildflower Raw Honey,"I really did not like this Wildflower Raw Honey. The taste was bitter and stale, and the packaging arrived broken.<br />Never buying again."
+206,B00SYN003,USYN0206,Tester 206,1,8,4,1722744000,Absolutely delicious!,This Sea Salt Dark Chocolate is super fresh and rich in flavor! Arrived fast in sturdy packaging. Worth every penny and great value.
+137,B00SYN001,USYN0137,Tester 137,2,6,3,1716890400,Average quality,"Packaging was fine and it arrived on time. Taste is okay, though nothing special compared to other brands I have tried."
+86,B00SYN002,USYN0086,Tester 86,5,9,2,1723705200,Damaged in shipping,Box arrived crushed and spilled inside. Terrible packaging and completely ruined quality. I asked for a refund right away.
+55,B00SYN001,USYN0055,Tester 55,4,6,1,1716152400,Terrible Artisan Roast Coffee,"I really did not like this Artisan Roast Coffee. The taste was bitter and stale, and the packaging arrived broken.<br />Never buying again."
+10,B00SYN002,USYN0010,Tester 10,2,5,1,1733338800,Terrible Organic Matcha Powder,"I really did not like this Organic Matcha Powder. The taste was bitter and stale, and the packaging arrived broken.<br />Never buying again."
+27,B00SYN003,USYN0027,Tester 27,0,5,1,1714802400,Stale and overpriced,Not fresh at all and way too expensive for such a small jar. Delivery was delayed by a week and the seal was leaking.
+226,B00SYN002,USYN0226,Tester 226,4,11,4,1733925600,Best quality ever,Loved the authentic aroma and smooth taste. Clean organic ingredients with no artificial aftertaste. Will definitely buy again!
+278,B00SYN006,USYN0278,Tester 278,5,12,5,1709989200,Absolutely delicious!,This Wildflower Raw Honey is super fresh and rich in flavor! Arrived fast in sturdy packaging. Worth every penny and great value.
+2,B00SYN002,USYN0002,Tester 2,5,9,5,1708678800,Stale and overpriced,Not fresh at all and way too expensive for such a small jar. Delivery was delayed by a week and the seal was leaking.
+126,B00SYN005,USYN0126,Tester 126,3,3,3,1734969600,Mixed feelings,"Good value for money and fresh enough, but the flavor is slightly bland. Might buy again if it is on sale."
+229,B00SYN006,USYN0229,Tester 229,4,8,5,1727427600,Five stars all around,"Delicious, consistent, and never disappoints. Great bargain deal for premium quality. Zero complaints about delivery or packaging."
+300,B00SYN001,USYN0300,Tester 300,2,12,5,1724821200,"Fast shipping, amazing taste","Delivered early and sealed perfectly. Crisp texture, sweet natural flavor, and affordable price. Highly recommend to everyone."
+174,B00SYN005,USYN0174,Tester 174,1,4,3,1729155600,Acceptable daily option,"Ingredients look reasonable and the portion size is fair. A bit dry in texture, yet usable for everyday recipes."
+183,B00SYN005,USYN0183,Tester 183,1,3,3,1734174000,Mixed feelings,"Good value for money and fresh enough, but the flavor is slightly bland. Might buy again if it is on sale."
+109,B00SYN005,USYN0109,Tester 109,3,3,3,1704675600,Mixed feelings,"Good value for money and fresh enough, but the flavor is slightly bland. Might buy again if it is on sale."
+187,B00SYN002,USYN0187,Tester 187,2,3,3,1725397200,Mixed feelings,"Good value for money and fresh enough, but the flavor is slightly bland. Might buy again if it is on sale."
+215,B00SYN006,USYN0215,Tester 215,7,8,5,1710925200,"Fast shipping, amazing taste","Delivered early and sealed perfectly. Crisp texture, sweet natural flavor, and affordable price. Highly recommend to everyone."
+171,B00SYN006,USYN0171,Tester 171,0,6,3,1723302000,Just okay,"The Wildflower Raw Honey is decent for the price. Not amazing, not terrible. Flavor is mild and shipping was standard."
+22,B00SYN006,USYN0022,Tester 22,0,7,2,1732485600,Terrible Wildflower Raw Honey,"I really did not like this Wildflower Raw Honey. The taste was bitter and stale, and the packaging arrived broken.<br />Never buying again."
+269,B00SYN002,USYN0269,Tester 269,2,11,5,1725012000,Absolutely delicious!,This Organic Matcha Powder is super fresh and rich in flavor! Arrived fast in sturdy packaging. Worth every penny and great value.
+7,B00SYN003,USYN0007,Tester 7,2,7,1,1720882800,Terrible Sea Salt Dark Chocolate,"I really did not like this Sea Salt Dark Chocolate. The taste was bitter and stale, and the packaging arrived broken.<br />Never buying again."
+30,B00SYN002,USYN0030,Tester 30,5,10,1,1717891200,Not worth the money,"Don't waste your money here. Artificial flavor, too much sugar, and the bag was barely half full. Very disappointed."
+196,B00SYN004,USYN0196,Tester 196,3,5,3,1725778800,Just okay,"The Cold Pressed Olive Oil is decent for the price. Not amazing, not terrible. Flavor is mild and shipping was standard."
+190,B00SYN003,USYN0190,Tester 190,2,3,3,1729987200,Mixed feelings,"Good value for money and fresh enough, but the flavor is slightly bland. Might buy again if it is on sale."
+4,B00SYN002,USYN0004,Tester 4,5,10,1,1728928800,Stale and overpriced,Not fresh at all and way too expensive for such a small jar. Delivery was delayed by a week and the seal was leaking.
+40,B00SYN005,USYN0040,Tester 40,0,5,1,1732942800,Terrible Almond Butter Crunchy,"I really did not like this Almond Butter Crunchy. The taste was bitter and stale, and the packaging arrived broken.<br />Never buying again."
+180,B00SYN002,USYN0180,Tester 180,2,5,3,1729378800,Acceptable daily option,"Ingredients look reasonable and the portion size is fair. A bit dry in texture, yet usable for everyday recipes."
+235,B00SYN004,USYN0235,Tester 235,0,10,5,1709164800,Exceeded expectations,Excellent quality and generous portion size. Freshness is top notch and my whole family enjoys it every morning. See https://example.com
+15,B00SYN006,USYN0015,Tester 15,2,8,1,1714222800,Awful flavor,This does not taste authentic at all. Bland aftertaste and awful smell. Won't recommend this poor quality product to anyone.
+106,B00SYN004,USYN0106,Tester 106,1,3,3,1707458400,Average quality,"Packaging was fine and it arrived on time. Taste is okay, though nothing special compared to other brands I have tried."
+123,B00SYN006,USYN0123,Tester 123,2,3,3,1716375600,Acceptable daily option,"Ingredients look reasonable and the portion size is fair. A bit dry in texture, yet usable for everyday recipes."
+233,B00SYN005,USYN0233,Tester 233,0,11,5,1707264000,Five stars all around,"Delicious, consistent, and never disappoints. Great bargain deal for premium quality. Zero complaints about delivery or packaging."
+263,B00SYN003,USYN0263,Tester 263,2,10,5,1711216800,Exceeded expectations,Excellent quality and generous portion size. Freshness is top notch and my whole family enjoys it every morning. See https://example.com
+251,B00SYN004,USYN0251,Tester 251,5,8,4,1732089600,"Fast shipping, amazing taste","Delivered early and sealed perfectly. Crisp texture, sweet natural flavor, and affordable price. Highly recommend to everyone."
+152,B00SYN005,USYN0152,Tester 152,3,3,3,1731639600,Mixed feelings,"Good value for money and fresh enough, but the flavor is slightly bland. Might buy again if it is on sale."
+221,B00SYN005,USYN0221,Tester 221,4,8,4,1731056400,Five stars all around,"Delicious, consistent, and never disappoints. Great bargain deal for premium quality. Zero complaints about delivery or packaging."
+186,B00SYN002,USYN0186,Tester 186,2,5,3,1709960400,Average quality,"Packaging was fine and it arrived on time. Taste is okay, though nothing special compared to other brands I have tried."
+168,B00SYN004,USYN0168,Tester 168,3,3,3,1719126000,Mixed feelings,"Good value for money and fresh enough, but the flavor is slightly bland. Might buy again if it is on sale."
+112,B00SYN004,USYN0112,Tester 112,1,3,3,1715983200,Standard product,Neither great nor bad. Seal was intact and delivery took four days. Does the job without standing out.
+297,B00SYN002,USYN0297,Tester 297,5,8,4,1734300000,Exceeded expectations,Excellent quality and generous portion size. Freshness is top notch and my whole family enjoys it every morning. See https://example.com
+76,B00SYN006,USYN0076,Tester 76,0,7,2,1722056400,Stale and overpriced,Not fresh at all and way too expensive for such a small jar. Delivery was delayed by a week and the seal was leaking.
+39,B00SYN004,USYN0039,Tester 39,0,8,2,1724526000,Stale and overpriced,Not fresh at all and way too expensive for such a small jar. Delivery was delayed by a week and the seal was leaking.
+96,B00SYN006,USYN0096,Tester 96,4,5,2,1709794800,Stale and overpriced,Not fresh at all and way too expensive for such a small jar. Delivery was delayed by a week and the seal was leaking.
+208,B00SYN005,USYN0208,Tester 208,4,11,4,1733284800,Best quality ever,Loved the authentic aroma and smooth taste. Clean organic ingredients with no artificial aftertaste. Will definitely buy again!
+242,B00SYN006,USYN0242,Tester 242,2,11,5,1731880800,Five stars all around,"Delicious, consistent, and never disappoints. Great bargain deal for premium quality. Zero complaints about delivery or packaging."
+170,B00SYN005,USYN0170,Tester 170,2,4,3,1714550400,Just okay,"The Almond Butter Crunchy is decent for the price. Not amazing, not terrible. Flavor is mild and shipping was standard."
+224,B00SYN006,USYN0224,Tester 224,7,10,4,1720746000,Five stars all around,"Delicious, consistent, and never disappoints. Great bargain deal for premium quality. Zero complaints about delivery or packaging."
+42,B00SYN001,USYN0042,Tester 42,2,8,2,1704240000,Stale and overpriced,Not fresh at all and way too expensive for such a small jar. Delivery was delayed by a week and the seal was leaking.
+213,B00SYN006,USYN0213,Tester 213,6,10,5,1724094000,Best quality ever,Loved the authentic aroma and smooth taste. Clean organic ingredients with no artificial aftertaste. Will definitely buy again!
+114,B00SYN001,USYN0114,Tester 114,3,4,3,1718470800,Acceptable daily option,"Ingredients look reasonable and the portion size is fair. A bit dry in texture, yet usable for everyday recipes."
+115,B00SYN003,USYN0115,Tester 115,2,3,3,1719172800,Mixed feelings,"Good value for money and fresh enough, but the flavor is slightly bland. Might buy again if it is on sale."
+20,B00SYN001,USYN0020,Tester 20,4,5,1,1734224400,Stale and overpriced,Not fresh at all and way too expensive for such a small jar. Delivery was delayed by a week and the seal was leaking.
+59,B00SYN006,USYN0059,Tester 59,0,5,2,1728907200,Damaged in shipping,Box arrived crushed and spilled inside. Terrible packaging and completely ruined quality. I asked for a refund right away.
+281,B00SYN001,USYN0281,Tester 281,8,11,5,1726876800,"Fast shipping, amazing taste","Delivered early and sealed perfectly. Crisp texture, sweet natural flavor, and affordable price. Highly recommend to everyone."
+61,B00SYN004,USYN0061,Tester 61,0,7,1,1717714800,Stale and overpriced,Not fresh at all and way too expensive for such a small jar. Delivery was delayed by a week and the seal was leaking.
+173,B00SYN003,USYN0173,Tester 173,1,4,3,1720659600,Mixed feelings,"Good value for money and fresh enough, but the flavor is slightly bland. Might buy again if it is on sale."
+43,B00SYN003,USYN0043,Tester 43,2,6,2,1710957600,Damaged in shipping,Box arrived crushed and spilled inside. Terrible packaging and completely ruined quality. I asked for a refund right away.
+92,B00SYN005,USYN0092,Tester 92,3,8,2,1706810400,Damaged in shipping,Box arrived crushed and spilled inside. Terrible packaging and completely ruined quality. I asked for a refund right away.
+18,B00SYN002,USYN0018,Tester 18,4,8,2,1729990800,Stale and overpriced,Not fresh at all and way too expensive for such a small jar. Delivery was delayed by a week and the seal was leaking.
+5,B00SYN006,USYN0005,Tester 5,4,7,2,1713837600,Not worth the money,"Don't waste your money here. Artificial flavor, too much sugar, and the bag was barely half full. Very disappointed."
+247,B00SYN004,USYN0247,Tester 247,7,12,4,1718348400,Five stars all around,"Delicious, consistent, and never disappoints. Great bargain deal for premium quality. Zero complaints about delivery or packaging."
+290,B00SYN002,USYN0290,Tester 290,1,9,5,1705593600,Five stars all around,"Delicious, consistent, and never disappoints. Great bargain deal for premium quality. Zero complaints about delivery or packaging."
+262,B00SYN004,USYN0262,Tester 262,7,11,5,1734156000,Best quality ever,Loved the authentic aroma and smooth taste. Clean organic ingredients with no artificial aftertaste. Will definitely buy again!
+52,B00SYN002,USYN0052,Tester 52,2,6,1,1714950000,Awful flavor,This does not taste authentic at all. Bland aftertaste and awful smell. Won't recommend this poor quality product to anyone.
+284,B00SYN003,USYN0284,Tester 284,5,12,5,1734750000,Best quality ever,Loved the authentic aroma and smooth taste. Clean organic ingredients with no artificial aftertaste. Will definitely buy again!
+223,B00SYN002,USYN0223,Tester 223,0,8,5,1707148800,Five stars all around,"Delicious, consistent, and never disappoints. Great bargain deal for premium quality. Zero complaints about delivery or packaging."
+26,B00SYN001,USYN0026,Tester 26,0,7,2,1725710400,Not worth the money,"Don't waste your money here. Artificial flavor, too much sugar, and the bag was barely half full. Very disappointed."
+133,B00SYN005,USYN0133,Tester 133,0,4,3,1706770800,Standard product,Neither great nor bad. Seal was intact and delivery took four days. Does the job without standing out.
+97,B00SYN004,USYN0097,Tester 97,3,6,1,1707811200,Not worth the money,"Don't waste your money here. Artificial flavor, too much sugar, and the bag was barely half full. Very disappointed."
+47,B00SYN005,USYN0047,Tester 47,3,10,1,1731506400,Stale and overpriced,Not fresh at all and way too expensive for such a small jar. Delivery was delayed by a week and the seal was leaking.
+286,B00SYN003,USYN0286,Tester 286,4,10,4,1707602400,"Fast shipping, amazing taste","Delivered early and sealed perfectly. Crisp texture, sweet natural flavor, and affordable price. Highly recommend to everyone."
+44,B00SYN001,USYN0044,Tester 44,0,9,1,1717938000,Not worth the money,"Don't waste your money here. Artificial flavor, too much sugar, and the bag was barely half full. Very disappointed."
+102,B00SYN002,USYN0102,Tester 102,1,4,3,1731600000,Just okay,"The Organic Matcha Powder is decent for the price. Not amazing, not terrible. Flavor is mild and shipping was standard."
+260,B00SYN001,USYN0260,Tester 260,3,11,5,1734087600,Exceeded expectations,Excellent quality and generous portion size. Freshness is top notch and my whole family enjoys it every morning. See https://example.com
+51,B00SYN005,USYN0051,Tester 51,4,7,1,1727892000,Terrible Almond Butter Crunchy,"I really did not like this Almond Butter Crunchy. The taste was bitter and stale, and the packaging arrived broken.<br />Never buying again."
+153,B00SYN002,USYN0153,Tester 153,2,6,3,1728403200,Mixed feelings,"Good value for money and fresh enough, but the flavor is slightly bland. Might buy again if it is on sale."
+125,B00SYN001,USYN0125,Tester 125,0,3,3,1709668800,Standard product,Neither great nor bad. Seal was intact and delivery took four days. Does the job without standing out.
+17,B00SYN006,USYN0017,Tester 17,1,7,2,1732586400,Damaged in shipping,Box arrived crushed and spilled inside. Terrible packaging and completely ruined quality. I asked for a refund right away.
+31,B00SYN003,USYN0031,Tester 31,1,5,2,1709406000,Damaged in shipping,Box arrived crushed and spilled inside. Terrible packaging and completely ruined quality. I asked for a refund right away.
+72,B00SYN001,USYN0072,Tester 72,0,10,1,1720227600,Not worth the money,"Don't waste your money here. Artificial flavor, too much sugar, and the bag was barely half full. Very disappointed."
+253,B00SYN001,USYN0253,Tester 253,6,9,4,1719608400,Five stars all around,"Delicious, consistent, and never disappoints. Great bargain deal for premium quality. Zero complaints about delivery or packaging."
+254,B00SYN005,USYN0254,Tester 254,5,9,5,1728864000,Absolutely delicious!,This Almond Butter Crunchy is super fresh and rich in flavor! Arrived fast in sturdy packaging. Worth every penny and great value.
+179,B00SYN004,USYN0179,Tester 179,3,3,3,1712880000,Mixed feelings,"Good value for money and fresh enough, but the flavor is slightly bland. Might buy again if it is on sale."
+214,B00SYN004,USYN0214,Tester 214,6,10,5,1708293600,Exceeded expectations,Excellent quality and generous portion size. Freshness is top notch and my whole family enjoys it every morning. See https://example.com
+149,B00SYN006,USYN0149,Tester 149,3,3,3,1728392400,Acceptable daily option,"Ingredients look reasonable and the portion size is fair. A bit dry in texture, yet usable for everyday recipes."
+93,B00SYN005,USYN0093,Tester 93,2,7,2,1725192000,Terrible Almond Butter Crunchy,"I really did not like this Almond Butter Crunchy. The taste was bitter and stale, and the packaging arrived broken.<br />Never buying again."
+50,B00SYN003,USYN0050,Tester 50,3,9,2,1707307200,Damaged in shipping,Box arrived crushed and spilled inside. Terrible packaging and completely ruined quality. I asked for a refund right away.
+14,B00SYN004,USYN0014,Tester 14,4,6,2,1732442400,Damaged in shipping,Box arrived crushed and spilled inside. Terrible packaging and completely ruined quality. I asked for a refund right away.
+234,B00SYN001,USYN0234,Tester 234,6,12,4,1717999200,Exceeded expectations,Excellent quality and generous portion size. Freshness is top notch and my whole family enjoys it every morning. See https://example.com
+241,B00SYN002,USYN0241,Tester 241,7,12,5,1729058400,Exceeded expectations,Excellent quality and generous portion size. Freshness is top notch and my whole family enjoys it every morning. See https://example.com
+142,B00SYN003,USYN0142,Tester 142,3,3,3,1728010800,Standard product,Neither great nor bad. Seal was intact and delivery took four days. Does the job without standing out.
+217,B00SYN005,USYN0217,Tester 217,6,10,5,1733756400,Absolutely delicious!,This Almond Butter Crunchy is super fresh and rich in flavor! Arrived fast in sturdy packaging. Worth every penny and great value.
+282,B00SYN003,USYN0282,Tester 282,0,10,4,1716764400,Absolutely delicious!,This Sea Salt Dark Chocolate is super fresh and rich in flavor! Arrived fast in sturdy packaging. Worth every penny and great value.
+248,B00SYN002,USYN0248,Tester 248,1,12,5,1708639200,Absolutely delicious!,This Organic Matcha Powder is super fresh and rich in flavor! Arrived fast in sturdy packaging. Worth every penny and great value.
+35,B00SYN002,USYN0035,Tester 35,3,6,2,1714878000,Not worth the money,"Don't waste your money here. Artificial flavor, too much sugar, and the bag was barely half full. Very disappointed."
+111,B00SYN002,USYN0111,Tester 111,3,6,3,1732910400,Standard product,Neither great nor bad. Seal was intact and delivery took four days. Does the job without standing out.
+191,B00SYN006,USYN0191,Tester 191,2,4,3,1724932800,Average quality,"Packaging was fine and it arrived on time. Taste is okay, though nothing special compared to other brands I have tried."
+3,B00SYN001,USYN0003,Tester 3,0,5,5,1722776400,Not worth the money,"Don't waste your money here. Artificial flavor, too much sugar, and the bag was barely half full. Very disappointed."
+138,B00SYN001,USYN0138,Tester 138,1,6,3,1715846400,Average quality,"Packaging was fine and it arrived on time. Taste is okay, though nothing special compared to other brands I have tried."
+74,B00SYN005,USYN0074,Tester 74,5,7,2,1718582400,Awful flavor,This does not taste authentic at all. Bland aftertaste and awful smell. Won't recommend this poor quality product to anyone.
+121,B00SYN003,USYN0121,Tester 121,1,5,3,1714316400,Mixed feelings,"Good value for money and fresh enough, but the flavor is slightly bland. Might buy again if it is on sale."
+127,B00SYN001,USYN0127,Tester 127,3,6,3,1716692400,Standard product,Neither great nor bad. Seal was intact and delivery took four days. Does the job without standing out.
+73,B00SYN003,USYN0073,Tester 73,5,7,2,1733410800,Not worth the money,"Don't waste your money here. Artificial flavor, too much sugar, and the bag was barely half full. Very disappointed."
+154,B00SYN006,USYN0154,Tester 154,1,4,3,1709467200,Acceptable daily option,"Ingredients look reasonable and the portion size is fair. A bit dry in texture, yet usable for everyday recipes."
+181,B00SYN001,USYN0181,Tester 181,0,6,3,1716206400,Acceptable daily option,"Ingredients look reasonable and the portion size is fair. A bit dry in texture, yet usable for everyday recipes."
+91,B00SYN006,USYN0091,Tester 91,3,7,1,1706922000,Stale and overpriced,Not fresh at all and way too expensive for such a small jar. Delivery was delayed by a week and the seal was leaking.
+150,B00SYN003,USYN0150,Tester 150,3,3,3,1718377200,Mixed feelings,"Good value for money and fresh enough, but the flavor is slightly bland. Might buy again if it is on sale."
+56,B00SYN006,USYN0056,Tester 56,2,9,1,1734508800,Awful flavor,This does not taste authentic at all. Bland aftertaste and awful smell. Won't recommend this poor quality product to anyone.
+189,B00SYN001,USYN0189,Tester 189,0,6,3,1704744000,Acceptable daily option,"Ingredients look reasonable and the portion size is fair. A bit dry in texture, yet usable for everyday recipes."
+118,B00SYN001,USYN0118,Tester 118,3,4,3,1717095600,Just okay,"The Artisan Roast Coffee is decent for the price. Not amazing, not terrible. Flavor is mild and shipping was standard."
+130,B00SYN002,USYN0130,Tester 130,1,3,3,1717509600,Standard product,Neither great nor bad. Seal was intact and delivery took four days. Does the job without standing out.
+264,B00SYN001,USYN0264,Tester 264,8,8,5,1728572400,Exceeded expectations,Excellent quality and generous portion size. Freshness is top notch and my whole family enjoys it every morning. See https://example.com
+24,B00SYN005,USYN0024,Tester 24,5,9,1,1731790800,Stale and overpriced,Not fresh at all and way too expensive for such a small jar. Delivery was delayed by a week and the seal was leaking.
+6,B00SYN001,USYN0006,Tester 6,1,6,2,1719172800,Stale and overpriced,Not fresh at all and way too expensive for such a small jar. Delivery was delayed by a week and the seal was leaking.
+271,B00SYN002,USYN0271,Tester 271,3,10,5,1708981200,Five stars all around,"Delicious, consistent, and never disappoints. Great bargain deal for premium quality. Zero complaints about delivery or packaging."
+257,B00SYN004,USYN0257,Tester 257,1,10,4,1710172800,Best quality ever,Loved the authentic aroma and smooth taste. Clean organic ingredients with no artificial aftertaste. Will definitely buy again!
+255,B00SYN006,USYN0255,Tester 255,6,12,4,1732698000,Five stars all around,"Delicious, consistent, and never disappoints. Great bargain deal for premium quality. Zero complaints about delivery or packaging."
+199,B00SYN004,USYN0199,Tester 199,3,3,3,1712502000,Mixed feelings,"Good value for money and fresh enough, but the flavor is slightly bland. Might buy again if it is on sale."
+193,B00SYN001,USYN0193,Tester 193,2,6,3,1706101200,Average quality,"Packaging was fine and it arrived on time. Taste is okay, though nothing special compared to other brands I have tried."
+228,B00SYN002,USYN0228,Tester 228,1,10,4,1719363600,Five stars all around,"Delicious, consistent, and never disappoints. Great bargain deal for premium quality. Zero complaints about delivery or packaging."
+175,B00SYN002,USYN0175,Tester 175,1,6,3,1731110400,Just okay,"The Organic Matcha Powder is decent for the price. Not amazing, not terrible. Flavor is mild and shipping was standard."
+49,B00SYN003,USYN0049,Tester 49,5,10,2,1721577600,Stale and overpriced,Not fresh at all and way too expensive for such a small jar. Delivery was delayed by a week and the seal was leaking.
+202,B00SYN005,USYN0202,Tester 202,3,10,1,1730052000,Best quality ever,Loved the authentic aroma and smooth taste. Clean organic ingredients with no artificial aftertaste. Will definitely buy again!
+238,B00SYN004,USYN0238,Tester 238,2,8,5,1713909600,"Fast shipping, amazing taste","Delivered early and sealed perfectly. Crisp texture, sweet natural flavor, and affordable price. Highly recommend to everyone."
+84,B00SYN006,USYN0084,Tester 84,1,10,1,1722884400,Terrible Wildflower Raw Honey,"I really did not like this Wildflower Raw Honey. The taste was bitter and stale, and the packaging arrived broken.<br />Never buying again."
+294,B00SYN001,USYN0294,Tester 294,6,12,4,1726200000,Absolutely delicious!,This Artisan Roast Coffee is super fresh and rich in flavor! Arrived fast in sturdy packaging. Worth every penny and great value.
+201,B00SYN003,USYN0201,Tester 201,3,8,1,1709704800,Best quality ever,Loved the authentic aroma and smooth taste. Clean organic ingredients with no artificial aftertaste. Will definitely buy again!
+108,B00SYN003,USYN0108,Tester 108,2,3,3,1723107600,Standard product,Neither great nor bad. Seal was intact and delivery took four days. Does the job without standing out.
+158,B00SYN004,USYN0158,Tester 158,1,6,3,1714874400,Acceptable daily option,"Ingredients look reasonable and the portion size is fair. A bit dry in texture, yet usable for everyday recipes."
+99,B00SYN004,USYN0099,Tester 99,3,7,2,1720900800,Awful flavor,This does not taste authentic at all. Bland aftertaste and awful smell. Won't recommend this poor quality product to anyone.
+225,B00SYN002,USYN0225,Tester 225,1,8,5,1718517600,"Fast shipping, amazing taste","Delivered early and sealed perfectly. Crisp texture, sweet natural flavor, and affordable price. Highly recommend to everyone."
+13,B00SYN006,USYN0013,Tester 13,1,6,1,1727780400,Terrible Wildflower Raw Honey,"I really did not like this Wildflower Raw Honey. The taste was bitter and stale, and the packaging arrived broken.<br />Never buying again."
+25,B00SYN005,USYN0025,Tester 25,4,9,1,1720630800,Stale and overpriced,Not fresh at all and way too expensive for such a small jar. Delivery was delayed by a week and the seal was leaking.
+203,B00SYN002,USYN0203,Tester 203,2,9,1,1704225600,Five stars all around,"Delicious, consistent, and never disappoints. Great bargain deal for premium quality. Zero complaints about delivery or packaging."
+277,B00SYN003,USYN0277,Tester 277,5,9,4,1719842400,"Fast shipping, amazing taste","Delivered early and sealed perfectly. Crisp texture, sweet natural flavor, and affordable price. Highly recommend to everyone."
+295,B00SYN001,USYN0295,Tester 295,3,12,5,1735264800,"Fast shipping, amazing taste","Delivered early and sealed perfectly. Crisp texture, sweet natural flavor, and affordable price. Highly recommend to everyone."
+69,B00SYN001,USYN0069,Tester 69,0,5,1,1729800000,Awful flavor,This does not taste authentic at all. Bland aftertaste and awful smell. Won't recommend this poor quality product to anyone.
+32,B00SYN003,USYN0032,Tester 32,0,5,1,1730142000,Terrible Sea Salt Dark Chocolate,"I really did not like this Sea Salt Dark Chocolate. The taste was bitter and stale, and the packaging arrived broken.<br />Never buying again."
+120,B00SYN006,USYN0120,Tester 120,3,5,3,1718751600,Standard product,Neither great nor bad. Seal was intact and delivery took four days. Does the job without standing out.
+62,B00SYN002,USYN0062,Tester 62,3,9,1,1719810000,Stale and overpriced,Not fresh at all and way too expensive for such a small jar. Delivery was delayed by a week and the seal was leaking.
+200,B00SYN006,USYN0200,Tester 200,0,3,3,1732521600,Average quality,"Packaging was fine and it arrived on time. Taste is okay, though nothing special compared to other brands I have tried."
+28,B00SYN006,USYN0028,Tester 28,1,10,1,1727625600,Damaged in shipping,Box arrived crushed and spilled inside. Terrible packaging and completely ruined quality. I asked for a refund right away.
+144,B00SYN001,USYN0144,Tester 144,0,5,3,1714294800,Just okay,"The Artisan Roast Coffee is decent for the price. Not amazing, not terrible. Flavor is mild and shipping was standard."
+132,B00SYN004,USYN0132,Tester 132,3,5,3,1717308000,Acceptable daily option,"Ingredients look reasonable and the portion size is fair. A bit dry in texture, yet usable for everyday recipes."
+95,B00SYN004,USYN0095,Tester 95,5,8,2,1719046800,Terrible Cold Pressed Olive Oil,"I really did not like this Cold Pressed Olive Oil. The taste was bitter and stale, and the packaging arrived broken.<br />Never buying again."
+195,B00SYN004,USYN0195,Tester 195,3,4,3,1733828400,Mixed feelings,"Good value for money and fresh enough, but the flavor is slightly bland. Might buy again if it is on sale."
+299,B00SYN005,USYN0299,Tester 299,3,11,4,1712937600,Best quality ever,Loved the authentic aroma and smooth taste. Clean organic ingredients with no artificial aftertaste. Will definitely buy again!
+103,B00SYN004,USYN0103,Tester 103,3,5,3,1729015200,Just okay,"The Cold Pressed Olive Oil is decent for the price. Not amazing, not terrible. Flavor is mild and shipping was standard."
+89,B00SYN003,USYN0089,Tester 89,2,7,1,1716750000,Damaged in shipping,Box arrived crushed and spilled inside. Terrible packaging and completely ruined quality. I asked for a refund right away.
+188,B00SYN004,USYN0188,Tester 188,3,5,3,1710356400,Just okay,"The Cold Pressed Olive Oil is decent for the price. Not amazing, not terrible. Flavor is mild and shipping was standard."
+82,B00SYN001,USYN0082,Tester 82,1,10,2,1731996000,Damaged in shipping,Box arrived crushed and spilled inside. Terrible packaging and completely ruined quality. I asked for a refund right away.
+184,B00SYN006,USYN0184,Tester 184,0,5,3,1717812000,Just okay,"The Wildflower Raw Honey is decent for the price. Not amazing, not terrible. Flavor is mild and shipping was standard."
+81,B00SYN002,USYN0081,Tester 81,3,9,1,1706122800,Stale and overpriced,Not fresh at all and way too expensive for such a small jar. Delivery was delayed by a week and the seal was leaking.
+37,B00SYN006,USYN0037,Tester 37,5,7,1,1706832000,Terrible Wildflower Raw Honey,"I really did not like this Wildflower Raw Honey. The taste was bitter and stale, and the packaging arrived broken.<br />Never buying again."
+261,B00SYN005,USYN0261,Tester 261,3,10,5,1714453200,"Fast shipping, amazing taste","Delivered early and sealed perfectly. Crisp texture, sweet natural flavor, and affordable price. Highly recommend to everyone."
+256,B00SYN003,USYN0256,Tester 256,3,10,5,1717779600,Absolutely delicious!,This Sea Salt Dark Chocolate is super fresh and rich in flavor! Arrived fast in sturdy packaging. Worth every penny and great value.
+53,B00SYN004,USYN0053,Tester 53,4,5,2,1731225600,Not worth the money,"Don't waste your money here. Artificial flavor, too much sugar, and the bag was barely half full. Very disappointed."
+119,B00SYN003,USYN0119,Tester 119,2,6,3,1720407600,Standard product,Neither great nor bad. Seal was intact and delivery took four days. Does the job without standing out.
+244,B00SYN001,USYN0244,Tester 244,7,8,4,1717812000,"Fast shipping, amazing taste","Delivered early and sealed perfectly. Crisp texture, sweet natural flavor, and affordable price. Highly recommend to everyone."
+232,B00SYN006,USYN0232,Tester 232,8,9,4,1709856000,Exceeded expectations,Excellent quality and generous portion size. Freshness is top notch and my whole family enjoys it every morning. See https://example.com
+113,B00SYN003,USYN0113,Tester 113,3,5,3,1714874400,Acceptable daily option,"Ingredients look reasonable and the portion size is fair. A bit dry in texture, yet usable for everyday recipes."
+268,B00SYN002,USYN0268,Tester 268,5,9,5,1708509600,Absolutely delicious!,This Organic Matcha Powder is super fresh and rich in flavor! Arrived fast in sturdy packaging. Worth every penny and great value.
+16,B00SYN003,USYN0016,Tester 16,2,6,1,1729245600,Terrible Sea Salt Dark Chocolate,"I really did not like this Sea Salt Dark Chocolate. The taste was bitter and stale, and the packaging arrived broken.<br />Never buying again."
+285,B00SYN003,USYN0285,Tester 285,2,12,5,1707613200,Absolutely delicious!,This Sea Salt Dark Chocolate is super fresh and rich in flavor! Arrived fast in sturdy packaging. Worth every penny and great value.
+19,B00SYN003,USYN0019,Tester 19,0,5,1,1726628400,Stale and overpriced,Not fresh at all and way too expensive for such a small jar. Delivery was delayed by a week and the seal was leaking.
+117,B00SYN005,USYN0117,Tester 117,3,6,3,1734663600,Average quality,"Packaging was fine and it arrived on time. Taste is okay, though nothing special compared to other brands I have tried."
+77,B00SYN003,USYN0077,Tester 77,5,7,2,1729753200,Stale and overpriced,Not fresh at all and way too expensive for such a small jar. Delivery was delayed by a week and the seal was leaking.
+104,B00SYN003,USYN0104,Tester 104,0,4,3,1730962800,Average quality,"Packaging was fine and it arrived on time. Taste is okay, though nothing special compared to other brands I have tried."
+176,B00SYN005,USYN0176,Tester 176,2,6,3,1714356000,Average quality,"Packaging was fine and it arrived on time. Taste is okay, though nothing special compared to other brands I have tried."
+220,B00SYN001,USYN0220,Tester 220,3,11,5,1709150400,"Fast shipping, amazing taste","Delivered early and sealed perfectly. Crisp texture, sweet natural flavor, and affordable price. Highly recommend to everyone."
+207,B00SYN004,USYN0207,Tester 207,1,11,5,1726812000,Exceeded expectations,Excellent quality and generous portion size. Freshness is top notch and my whole family enjoys it every morning. See https://example.com
+63,B00SYN006,USYN0063,Tester 63,3,5,1,1711299600,Stale and overpriced,Not fresh at all and way too expensive for such a small jar. Delivery was delayed by a week and the seal was leaking.
+124,B00SYN002,USYN0124,Tester 124,1,5,3,1714172400,Mixed feelings,"Good value for money and fresh enough, but the flavor is slightly bland. Might buy again if it is on sale."
+78,B00SYN004,USYN0078,Tester 78,4,8,2,1733940000,Damaged in shipping,Box arrived crushed and spilled inside. Terrible packaging and completely ruined quality. I asked for a refund right away.
+240,B00SYN001,USYN0240,Tester 240,2,8,5,1712854800,Best quality ever,Loved the authentic aroma and smooth taste. Clean organic ingredients with no artificial aftertaste. Will definitely buy again!
+75,B00SYN005,USYN0075,Tester 75,3,10,1,1722762000,Stale and overpriced,Not fresh at all and way too expensive for such a small jar. Delivery was delayed by a week and the seal was leaking.
+140,B00SYN002,USYN0140,Tester 140,2,5,3,1706720400,Just okay,"The Organic Matcha Powder is decent for the price. Not amazing, not terrible. Flavor is mild and shipping was standard."
+161,B00SYN003,USYN0161,Tester 161,3,4,3,1730095200,Mixed feelings,"Good value for money and fresh enough, but the flavor is slightly bland. Might buy again if it is on sale."
+128,B00SYN003,USYN0128,Tester 128,3,3,3,1706385600,Average quality,"Packaging was fine and it arrived on time. Taste is okay, though nothing special compared to other brands I have tried."
+243,B00SYN001,USYN0243,Tester 243,4,12,5,1732050000,Exceeded expectations,Excellent quality and generous portion size. Freshness is top notch and my whole family enjoys it every morning. See https://example.com
+164,B00SYN002,USYN0164,Tester 164,3,6,3,1706047200,Acceptable daily option,"Ingredients look reasonable and the portion size is fair. A bit dry in texture, yet usable for everyday recipes."
+298,B00SYN005,USYN0298,Tester 298,2,10,5,1717347600,Five stars all around,"Delicious, consistent, and never disappoints. Great bargain deal for premium quality. Zero complaints about delivery or packaging."
+107,B00SYN006,USYN0107,Tester 107,0,3,3,1734418800,Mixed feelings,"Good value for money and fresh enough, but the flavor is slightly bland. Might buy again if it is on sale."
+147,B00SYN004,USYN0147,Tester 147,2,3,3,1722204000,Mixed feelings,"Good value for money and fresh enough, but the flavor is slightly bland. Might buy again if it is on sale."
+197,B00SYN001,USYN0197,Tester 197,3,4,3,1713751200,Mixed feelings,"Good value for money and fresh enough, but the flavor is slightly bland. Might buy again if it is on sale."
+54,B00SYN006,USYN0054,Tester 54,1,7,2,1733410800,Not worth the money,"Don't waste your money here. Artificial flavor, too much sugar, and the bag was barely half full. Very disappointed."
+167,B00SYN006,USYN0167,Tester 167,1,3,3,1722240000,Average quality,"Packaging was fine and it arrived on time. Taste is okay, though nothing special compared to other brands I have tried."
+68,B00SYN006,USYN0068,Tester 68,2,5,2,1734152400,Not worth the money,"Don't waste your money here. Artificial flavor, too much sugar, and the bag was barely half full. Very disappointed."
+148,B00SYN002,USYN0148,Tester 148,3,5,3,1722333600,Mixed feelings,"Good value for money and fresh enough, but the flavor is slightly bland. Might buy again if it is on sale."
+198,B00SYN003,USYN0198,Tester 198,2,3,3,1734476400,Just okay,"The Sea Salt Dark Chocolate is decent for the price. Not amazing, not terrible. Flavor is mild and shipping was standard."
+165,B00SYN004,USYN0165,Tester 165,1,5,3,1725973200,Average quality,"Packaging was fine and it arrived on time. Taste is okay, though nothing special compared to other brands I have tried."
+12,B00SYN002,USYN0012,Tester 12,2,10,2,1713430800,Awful flavor,This does not taste authentic at all. Bland aftertaste and awful smell. Won't recommend this poor quality product to anyone.
+21,B00SYN004,USYN0021,Tester 21,4,5,2,1727467200,Damaged in shipping,Box arrived crushed and spilled inside. Terrible packaging and completely ruined quality. I asked for a refund right away.
+8,B00SYN005,USYN0008,Tester 8,0,8,1,1724475600,Awful flavor,This does not taste authentic at all. Bland aftertaste and awful smell. Won't recommend this poor quality product to anyone.
+280,B00SYN001,USYN0280,Tester 280,0,9,4,1717092000,Exceeded expectations,Excellent quality and generous portion size. Freshness is top notch and my whole family enjoys it every morning. See https://example.com
+212,B00SYN004,USYN0212,Tester 212,1,12,5,1708509600,Five stars all around,"Delicious, consistent, and never disappoints. Great bargain deal for premium quality. Zero complaints about delivery or packaging."
+11,B00SYN002,USYN0011,Tester 11,5,7,2,1716429600,Terrible Organic Matcha Powder,"I really did not like this Organic Matcha Powder. The taste was bitter and stale, and the packaging arrived broken.<br />Never buying again."
+145,B00SYN005,USYN0145,Tester 145,3,5,3,1711854000,Just okay,"The Almond Butter Crunchy is decent for the price. Not amazing, not terrible. Flavor is mild and shipping was standard."
+237,B00SYN001,USYN0237,Tester 237,8,8,5,1730160000,Best quality ever,Loved the authentic aroma and smooth taste. Clean organic ingredients with no artificial aftertaste. Will definitely buy again!
+216,B00SYN001,USYN0216,Tester 216,5,9,4,1723215600,Absolutely delicious!,This Artisan Roast Coffee is super fresh and rich in flavor! Arrived fast in sturdy packaging. Worth every penny and great value.
+259,B00SYN004,USYN0259,Tester 259,2,11,4,1712138400,Best quality ever,Loved the authentic aroma and smooth taste. Clean organic ingredients with no artificial aftertaste. Will definitely buy again!
+155,B00SYN003,USYN0155,Tester 155,3,3,3,1704776400,Standard product,Neither great nor bad. Seal was intact and delivery took four days. Does the job without standing out.
+288,B00SYN004,USYN0288,Tester 288,4,8,5,1731286800,Absolutely delicious!,This Cold Pressed Olive Oil is super fresh and rich in flavor! Arrived fast in sturdy packaging. Worth every penny and great value.
+185,B00SYN006,USYN0185,Tester 185,2,6,3,1708117200,Average quality,"Packaging was fine and it arrived on time. Taste is okay, though nothing special compared to other brands I have tried."
+160,B00SYN003,USYN0160,Tester 160,2,3,3,1719201600,Acceptable daily option,"Ingredients look reasonable and the portion size is fair. A bit dry in texture, yet usable for everyday recipes."
+169,B00SYN003,USYN0169,Tester 169,3,3,3,1720908000,Standard product,Neither great nor bad. Seal was intact and delivery took four days. Does the job without standing out.
+88,B00SYN003,USYN0088,Tester 88,5,6,2,1727146800,Stale and overpriced,Not fresh at all and way too expensive for such a small jar. Delivery was delayed by a week and the seal was leaking.
+275,B00SYN004,USYN0275,Tester 275,1,12,4,1727305200,Best quality ever,Loved the authentic aroma and smooth taste. Clean organic ingredients with no artificial aftertaste. Will definitely buy again!
+87,B00SYN004,USYN0087,Tester 87,3,8,2,1711191600,Not worth the money,"Don't waste your money here. Artificial flavor, too much sugar, and the bag was barely half full. Very disappointed."
+279,B00SYN003,USYN0279,Tester 279,2,9,5,1734922800,Best quality ever,Loved the authentic aroma and smooth taste. Clean organic ingredients with no artificial aftertaste. Will definitely buy again!
+48,B00SYN005,USYN0048,Tester 48,5,10,2,1715623200,Not worth the money,"Don't waste your money here. Artificial flavor, too much sugar, and the bag was barely half full. Very disappointed."
+274,B00SYN003,USYN0274,Tester 274,3,12,4,1731279600,Exceeded expectations,Excellent quality and generous portion size. Freshness is top notch and my whole family enjoys it every morning. See https://example.com
+291,B00SYN006,USYN0291,Tester 291,0,12,5,1721109600,"Fast shipping, amazing taste","Delivered early and sealed perfectly. Crisp texture, sweet natural flavor, and affordable price. Highly recommend to everyone."
+141,B00SYN004,USYN0141,Tester 141,2,6,3,1724839200,Just okay,"The Cold Pressed Olive Oil is decent for the price. Not amazing, not terrible. Flavor is mild and shipping was standard."
+101,B00SYN006,USYN0101,Tester 101,0,4,3,1732885200,Just okay,"The Wildflower Raw Honey is decent for the price. Not amazing, not terrible. Flavor is mild and shipping was standard."
+129,B00SYN001,USYN0129,Tester 129,0,4,3,1725804000,Acceptable daily option,"Ingredients look reasonable and the portion size is fair. A bit dry in texture, yet usable for everyday recipes."
+41,B00SYN002,USYN0041,Tester 41,1,8,2,1725591600,Stale and overpriced,Not fresh at all and way too expensive for such a small jar. Delivery was delayed by a week and the seal was leaking.
+146,B00SYN002,USYN0146,Tester 146,3,3,3,1723449600,Standard product,Neither great nor bad. Seal was intact and delivery took four days. Does the job without standing out.
+276,B00SYN005,USYN0276,Tester 276,0,11,4,1721358000,Five stars all around,"Delicious, consistent, and never disappoints. Great bargain deal for premium quality. Zero complaints about delivery or packaging."
+178,B00SYN004,USYN0178,Tester 178,3,5,3,1730062800,Mixed feelings,"Good value for money and fresh enough, but the flavor is slightly bland. Might buy again if it is on sale."
+116,B00SYN005,USYN0116,Tester 116,3,6,3,1707850800,Average quality,"Packaging was fine and it arrived on time. Taste is okay, though nothing special compared to other brands I have tried."
+166,B00SYN001,USYN0166,Tester 166,3,3,3,1708574400,Acceptable daily option,"Ingredients look reasonable and the portion size is fair. A bit dry in texture, yet usable for everyday recipes."
+83,B00SYN006,USYN0083,Tester 83,1,10,2,1721761200,Damaged in shipping,Box arrived crushed and spilled inside. Terrible packaging and completely ruined quality. I asked for a refund right away.
+85,B00SYN005,USYN0085,Tester 85,0,8,1,1728759600,Damaged in shipping,Box arrived crushed and spilled inside. Terrible packaging and completely ruined quality. I asked for a refund right away.
+156,B00SYN002,USYN0156,Tester 156,1,6,3,1724511600,Just okay,"The Organic Matcha Powder is decent for the price. Not amazing, not terrible. Flavor is mild and shipping was standard."
+79,B00SYN006,USYN0079,Tester 79,5,10,1,1716696000,Stale and overpriced,Not fresh at all and way too expensive for such a small jar. Delivery was delayed by a week and the seal was leaking.
+266,B00SYN004,USYN0266,Tester 266,0,11,4,1724022000,Absolutely delicious!,This Cold Pressed Olive Oil is super fresh and rich in flavor! Arrived fast in sturdy packaging. Worth every penny and great value.
+64,B00SYN002,USYN0064,Tester 64,1,7,2,1733742000,Awful flavor,This does not taste authentic at all. Bland aftertaste and awful smell. Won't recommend this poor quality product to anyone.
+29,B00SYN004,USYN0029,Tester 29,4,8,1,1715832000,Not worth the money,"Don't waste your money here. Artificial flavor, too much sugar, and the bag was barely half full. Very disappointed."
+258,B00SYN001,USYN0258,Tester 258,2,12,4,1733349600,Five stars all around,"Delicious, consistent, and never disappoints. Great bargain deal for premium quality. Zero complaints about delivery or packaging."
+222,B00SYN002,USYN0222,Tester 222,0,9,5,1719097200,"Fast shipping, amazing taste","Delivered early and sealed perfectly. Crisp texture, sweet natural flavor, and affordable price. Highly recommend to everyone."
+67,B00SYN002,USYN0067,Tester 67,2,7,2,1716386400,Damaged in shipping,Box arrived crushed and spilled inside. Terrible packaging and completely ruined quality. I asked for a refund right away.
+94,B00SYN004,USYN0094,Tester 94,2,8,1,1725649200,Damaged in shipping,Box arrived crushed and spilled inside. Terrible packaging and completely ruined quality. I asked for a refund right away.
+283,B00SYN003,USYN0283,Tester 283,7,11,5,1723420800,Absolutely delicious!,This Sea Salt Dark Chocolate is super fresh and rich in flavor! Arrived fast in sturdy packaging. Worth every penny and great value.
+66,B00SYN004,USYN0066,Tester 66,0,10,2,1714158000,Awful flavor,This does not taste authentic at all. Bland aftertaste and awful smell. Won't recommend this poor quality product to anyone.
+177,B00SYN003,USYN0177,Tester 177,1,3,3,1724706000,Just okay,"The Sea Salt Dark Chocolate is decent for the price. Not amazing, not terrible. Flavor is mild and shipping was standard."
+265,B00SYN003,USYN0265,Tester 265,8,9,4,1716170400,Absolutely delicious!,This Sea Salt Dark Chocolate is super fresh and rich in flavor! Arrived fast in sturdy packaging. Worth every penny and great value.
+239,B00SYN005,USYN0239,Tester 239,2,9,4,1719529200,Absolutely delicious!,This Almond Butter Crunchy is super fresh and rich in flavor! Arrived fast in sturdy packaging. Worth every penny and great value.
+231,B00SYN002,USYN0231,Tester 231,0,11,5,1718550000,"Fast shipping, amazing taste","Delivered early and sealed perfectly. Crisp texture, sweet natural flavor, and affordable price. Highly recommend to everyone."
+292,B00SYN002,USYN0292,Tester 292,1,12,5,1720576800,Exceeded expectations,Excellent quality and generous portion size. Freshness is top notch and my whole family enjoys it every morning. See https://example.com
+163,B00SYN004,USYN0163,Tester 163,1,6,3,1712484000,Mixed feelings,"Good value for money and fresh enough, but the flavor is slightly bland. Might buy again if it is on sale."
+65,B00SYN002,USYN0065,Tester 65,1,6,2,1705806000,Terrible Organic Matcha Powder,"I really did not like this Organic Matcha Powder. The taste was bitter and stale, and the packaging arrived broken.<br />Never buying again."
+38,B00SYN001,USYN0038,Tester 38,3,6,1,1712552400,Stale and overpriced,Not fresh at all and way too expensive for such a small jar. Delivery was delayed by a week and the seal was leaking.
+210,B00SYN004,USYN0210,Tester 210,2,8,4,1707688800,Exceeded expectations,Excellent quality and generous portion size. Freshness is top notch and my whole family enjoys it every morning. See https://example.com
+211,B00SYN002,USYN0211,Tester 211,8,10,5,1721026800,"Fast shipping, amazing taste","Delivered early and sealed perfectly. Crisp texture, sweet natural flavor, and affordable price. Highly recommend to everyone."
+270,B00SYN004,USYN0270,Tester 270,4,9,4,1707566400,Five stars all around,"Delicious, consistent, and never disappoints. Great bargain deal for premium quality. Zero complaints about delivery or packaging."
+246,B00SYN005,USYN0246,Tester 246,8,8,5,1724565600,Five stars all around,"Delicious, consistent, and never disappoints. Great bargain deal for premium quality. Zero complaints about delivery or packaging."
+204,B00SYN005,USYN0204,Tester 204,0,9,4,1709024400,"Fast shipping, amazing taste","Delivered early and sealed perfectly. Crisp texture, sweet natural flavor, and affordable price. Highly recommend to everyone."
+159,B00SYN002,USYN0159,Tester 159,1,3,3,1726657200,Standard product,Neither great nor bad. Seal was intact and delivery took four days. Does the job without standing out.
+34,B00SYN005,USYN0034,Tester 34,1,9,2,1733713200,Stale and overpriced,Not fresh at all and way too expensive for such a small jar. Delivery was delayed by a week and the seal was leaking.
+45,B00SYN004,USYN0045,Tester 45,0,6,1,1706673600,Not worth the money,"Don't waste your money here. Artificial flavor, too much sugar, and the bag was barely half full. Very disappointed."

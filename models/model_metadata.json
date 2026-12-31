@@ -1,0 +1,155 @@
+{
+  "model_version": "sentiment_logreg_v1",
+  "algorithm": "LogisticRegression",
+  "selection_reason": "Selected LogisticRegression as highest 3-fold CV Macro F1 (0.7555).",
+  "trained_at_utc": "2026-12-30T11:24:11.104127+00:00",
+  "artifact_path": "models/sentiment_logreg_v1.joblib",
+  "artifact_size_mb": 0.43,
+  "label_names": [
+    "negative",
+    "neutral",
+    "positive"
+  ],
+  "best_hyperparameters": {
+    "tfidf": {
+      "max_features": 20000,
+      "ngram_range": [
+        1,
+        2
+      ],
+      "min_df": 3,
+      "sublinear_tf": true,
+      "token_pattern": "(?u)\\b[a-zA-Z0-9][a-zA-Z0-9']*\\b"
+    },
+    "classifier_C": 1.0,
+    "class_weight": "balanced"
+  },
+  "cv_folds": 3,
+  "dataset_splits": {
+    "train": 36000,
+    "val": 11250,
+    "test": 11250
+  },
+  "preprocessing_summary": {
+    "raw_rows": 568454,
+    "raw_null_counts": {
+      "Id": 0,
+      "ProductId": 0,
+      "UserId": 0,
+      "ProfileName": 26,
+      "HelpfulnessNumerator": 0,
+      "HelpfulnessDenominator": 0,
+      "Score": 0,
+      "Time": 0,
+      "Summary": 27,
+      "Text": 0
+    },
+    "raw_score_counts": {
+      "1": 52268,
+      "2": 29769,
+      "3": 42640,
+      "4": 80655,
+      "5": 363122
+    },
+    "helpfulness_invalid_rows": 2,
+    "dup_user_time_text_after_chunk": 173266,
+    "dropped_empty_text": 1,
+    "after_product_norm_dedup": 567014,
+    "dropped_product_norm_dedup": 115,
+    "after_cross_variant_dedup": 394356,
+    "dropped_cross_variant_dedup": 172658,
+    "class_counts_after_dedup": {
+      "negative": 57206,
+      "neutral": 29795,
+      "positive": 307355
+    },
+    "balanced_per_class": 25000,
+    "balanced_total": 75000,
+    "split_sizes": {
+      "train": 52500,
+      "val": 11250,
+      "test": 11250
+    },
+    "demo_sample_rows": 500,
+    "elapsed_seconds": 91.6,
+    "random_seed": 42
+  },
+  "tuning_grid_results": [],
+  "benchmark": [
+    {
+      "model": "MultinomialNB",
+      "cv_macro_f1_mean": 0.7358,
+      "cv_macro_f1_std": 0.001,
+      "val_macro_f1": 0.7351,
+      "val_accuracy": 0.734,
+      "test_macro_f1": 0.7331,
+      "test_accuracy": 0.7323,
+      "latency_ms_per_review": 0.1867,
+      "benchmark_seconds": 13.84
+    },
+    {
+      "model": "LogisticRegression",
+      "cv_macro_f1_mean": 0.7555,
+      "cv_macro_f1_std": 0.0013,
+      "val_macro_f1": 0.7628,
+      "val_accuracy": 0.7627,
+      "test_macro_f1": 0.7583,
+      "test_accuracy": 0.7583,
+      "latency_ms_per_review": 0.2327,
+      "benchmark_seconds": 23.96
+    },
+    {
+      "model": "CalibratedLinearSVC",
+      "cv_macro_f1_mean": 0.7492,
+      "cv_macro_f1_std": 0.0004,
+      "val_macro_f1": 0.759,
+      "val_accuracy": 0.7598,
+      "test_macro_f1": 0.7559,
+      "test_accuracy": 0.757,
+      "latency_ms_per_review": 0.2158,
+      "benchmark_seconds": 30.49
+    }
+  ],
+  "accuracy": 0.7583,
+  "macro_f1": 0.7583,
+  "weighted_f1": 0.7583,
+  "per_class": {
+    "negative": {
+      "precision": 0.7544,
+      "recall": 0.76,
+      "f1": 0.7572,
+      "support": 3750
+    },
+    "neutral": {
+      "precision": 0.6765,
+      "recall": 0.6725,
+      "f1": 0.6745,
+      "support": 3750
+    },
+    "positive": {
+      "precision": 0.8438,
+      "recall": 0.8424,
+      "f1": 0.8431,
+      "support": 3750
+    }
+  },
+  "confusion_matrix": [
+    [
+      2850,
+      754,
+      146
+    ],
+    [
+      789,
+      2522,
+      439
+    ],
+    [
+      139,
+      452,
+      3159
+    ]
+  ],
+  "latency_ms_per_review": 0.2327,
+  "total_training_seconds": 98.3
+}

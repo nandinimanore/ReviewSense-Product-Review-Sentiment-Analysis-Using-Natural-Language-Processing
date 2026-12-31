@@ -1,0 +1,73 @@
+# ReviewSense — Product Review Sentiment Analysis
+
+**ReviewSense** is a production-oriented, multi-page **Streamlit** web application for **Product Review Sentiment Analysis Using Natural Language Processing**, trained on the **Amazon Fine Food Reviews** corpus (`568,454` raw reviews → `394,356` deduplicated unique texts → `75,000` balanced 70/15/15 splits) and designed for **\$0/month Streamlit Community Cloud** deployment.
+
+## Key Features
+
+- **Calibrated 3-Class Sentiment NLP:** Distinguishes `negative` (1–2★), `neutral` (3★), and `positive` (4–5★) reviews with negation-preserving text cleaning (`not`, `no`, `never`, `don't`, `won't`, `can't`).
+- **Achieved Model Performance (`models/sentiment_logreg_v1.joblib`, `0.43 MB`):** `LogisticRegression` won 3-fold CV (`0.7555 ± 0.0013`) with **Test Accuracy `75.83%`**, **Test Macro F1 `0.7583`**, and **`0.233 ms/review`** latency across `11,250` held-out balanced reviews.
+- **Word-Level Explainability:** Highlights positive and negative trigger words using native `coef_ * tfidf_value` attribution (safely escaped via `html.escape()` against XSS).
+- **Aspect-Based Sentiment Mining:** Tracks 9 product/food dimensions (`taste`, `flavor`, `freshness`, `quality`, `packaging`, `delivery`, `price`, `value`, `ingredients`).
+- **Rating-vs-Sentiment Mismatch Detection:** Flags high-star reviews with strongly negative text and low-star reviews with glowing praise.
+- **Batch CSV Upload & Persistence:** Auto-maps column aliases (`Text`/`body`/`review`, `Summary`/`title`, `Score`/`rating`, `Time`/`date`, `ProductId`), validates `<= 50 MB` / `<= 25,000 rows`, saves to SQLite (`data/reviewsense.db`) or PostgreSQL (`DATABASE_URL`), and exports formula-injection-safe CSVs.
+- **Auth & Demo Workspace:** `bcrypt`-hashed login/signup plus one-click **Try Demo Workspace** preloaded with **500 real analyzed Amazon Fine Food Reviews**.
+- **Zero Mandatory API Keys:** 100% local core operation. Optional env-gated hooks for `GEMINI_API_KEY` and `HF_TOKEN`.
+
+## Quickstart (Local)
+
+```powershell
+# 1. Activate environment (or create venv and install requirements)
+pip install -r requirements.txt
+
+# 2. Run Streamlit app
+streamlit run app.py
+```
+
+Open `http://localhost:8501` and click **Try Demo Workspace (500 Real Reviews)**.
+
+- **Demo credentials:** `demo@reviewsense.local` / `DemoPass123!`
+- **Admin credentials:** `admin@reviewsense.local` / `AdminPass123!`
+
+## Reproducing the ML Pipeline
+
+```powershell
+python scripts/generate_synthetic_reviews.py   # Writes data/sample/synthetic_reviews.csv (300 rows)
+python scripts/preprocess.py                   # Cleans Reviews.csv, deduplicates, builds 70/15/15 splits
+python scripts/train.py                        # Benchmarks NB / LogReg / LinearSVC & saves winning .joblib
+```
+
+## Quality Checks
+
+```powershell
+pytest -v
+ruff check .
+```
+
+## Project Structure
+
+```text
+reviewsense/
+├── .streamlit/config.toml        # Theme & 50 MB upload cap
+├── .github/workflows/ci.yml      # GitHub Actions CI (ruff + pytest + py_compile)
+├── .agent/                       # Agent context & GSD progress tracking
+├── config/settings.yaml          # Non-secret defaults & aspect keyword dictionary
+├── data/
+│   ├── raw/                      # Preserved datasets (gitignored)
+│   ├── processed/                # Train/val/test parquet splits (gitignored)
+│   └── sample/                   # Committed synthetic_reviews.csv & demo_food_reviews_500.csv
+├── docs/                         # Complete 16-document blueprint
+├── models/                       # sentiment_logreg_v1.joblib (<50 MB) & model_metadata.json
+├── notebooks/                    # 01_eda_reviews.ipynb & 02_model_benchmark.ipynb
+├── pages/                        # Overview, Analyze, Explorer, Admin & Model
+├── scripts/                      # generate_synthetic_reviews.py, preprocess.py, train.py
+├── src/                          # config, text_cleaning, ml, aspect, data, db, auth
+├── tests/                        # Unit & integration pytest suite
+└── app.py                        # Streamlit entrypoint
+```
+
+## Deploying to Streamlit Community Cloud (4 Steps)
+
+1. Push the repository to GitHub (ensure `.gitignore` excludes `data/raw/`, `data/processed/`, `*.db`, `.env`, and `.streamlit/secrets.toml`).
+2. Visit [https://share.streamlit.io](https://share.streamlit.io) and click **Create app**.
+3. Select your repo/branch and set **Main file path** to `app.py` (Python **3.11**).
+4. Click **Deploy** *(optional: add `DATABASE_URL`, `GEMINI_API_KEY`, or `HF_TOKEN` under App Settings → Secrets)*.

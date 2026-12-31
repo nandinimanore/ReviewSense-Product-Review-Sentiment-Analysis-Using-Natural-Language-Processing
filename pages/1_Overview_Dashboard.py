@@ -1,0 +1,230 @@
+"""Page 1 — Overview Dashboard (KPIs, Donut, Trend Line, Aspect Bars)."""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import pandas as pd
+import plotly.express as px
+import plotly.graph_objects as go
+import streamlit as st
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from src.aspect_service import summarize_aspects  # noqa: E402
+from src.config import get_settings  # noqa: E402
+from src.db import init_db, list_products, query_reviews_df, seed_demo_data  # noqa: E402
+
+st.set_page_config(page_title="Overview Dashboard — ReviewSense", page_icon="📈", layout="wide")
+
+SENTIMENT_COLORS = {
+    "positive": "#10B981",
+    "neutral": "#64748B",
+    "negative": "#EF4444",
+}
+
+init_db()
+seed_demo_data()
+
+st.title("📈 Overview Dashboard")
+st.caption("Executive sentiment pulse across ratings, trends, mismatches, and product aspects.")
+
+products = list_products()
+if not products:
+    st.warning("No product workspaces found. Visit Home to create one.")
+    st.stop()
+
+options = {p["id"]: f"{p['name']} ({p['review_count']:,} reviews)" for p in products}
+ids = list(options.keys())
+default_id = st.session_state.get("active_product_id")
+if default_id not in options:
+    default_id = ids[0]
+
+col_ws, col_gran = st.columns([2.2, 1.0])
+with col_ws:
+    selected_id = st.selectbox(
+        "Workspace",
+        options=ids,
+        index=ids.index(default_id),
+        format_func=lambda pid: options[pid],
+    )
+    st.session_state["active_product_id"] = selected_id
+with col_gran:
+    granularity = st.radio(
+        "Trend Granularity",
+        options=["Monthly", "Weekly"],
+        horizontal=True,
+    )
+
+df = query_reviews_df(product_id=selected_id, limit=25_000)
+if df.empty:
+    st.info("This workspace has no analyzed reviews yet. Upload a CSV on **Analyze Reviews**.")
+    st.stop()
+
+total = len(df)
+sent_counts = df["sentiment_label"].value_counts()
+pos_pct = (sent_counts.get("positive", 0) / total) * 100.0
+neu_pct = (sent_counts.get("neutral", 0) / total) * 100.0
+neg_pct = (sent_counts.get("negative", 0) / total) * 100.0
+rated = df["star_rating"].dropna()
+avg_rating = float(rated.mean()) if not rated.empty else None
+mismatch_count = int(df["is_mismatch"].sum())
+
+k1, k2, k3, k4, k5, k6 = st.columns(6)
+k1.metric("Total Reviews", f"{total:,}")
+k2.metric("Positive", f"{pos_pct:.1f}%", delta=f"{int(sent_counts.get('positive', 0)):,}")
+k3.metric("Neutral", f"{neu_pct:.1f}%", delta=f"{int(sent_counts.get('neutral', 0)):,}", delta_color="off")
+k4.metric("Negative", f"{neg_pct:.1f}%", delta=f"{int(sent_counts.get('negative', 0)):,}", delta_color="inverse")
+k5.metric("Avg Star Rating", f"{avg_rating:.2f} / 5" if avg_rating is not None else "N/A")
+k6.metric("Mismatch Alerts", f"{mismatch_count:,}", delta=f"{(mismatch_count / total) * 100:.1f}%", delta_color="inverse")
+
+st.divider()
+
+chart_left, chart_right = st.columns([1.0, 1.8], gap="large")
+with chart_left:
+    st.subheader("Sentiment Distribution")
+    donut_df = pd.DataFrame(
+        {
+            "Sentiment": ["Positive", "Neutral", "Negative"],
+            "Count": [
+                int(sent_counts.get("positive", 0)),
+                int(sent_counts.get("neutral", 0)),
+                int(sent_counts.get("negative", 0)),
+            ],
+            "Color": [
+                SENTIMENT_COLORS["positive"],
+                SENTIMENT_COLORS["neutral"],
+                SENTIMENT_COLORS["negative"],
+            ],
+        }
+    )
+    fig_donut = go.Figure(
+        data=[
+            go.Pie(
+                labels=donut_df["Sentiment"],
+                values=donut_df["Count"],
+                hole=0.58,
+                marker={"colors": donut_df["Color"], "line": {"color": "#FFFFFF", "width": 2}},
+                textinfo="percent+label",
+                hovertemplate="<b>%{label}</b><br>Reviews: %{value:,}<br>Share: %{percent}<extra></extra>",
+            )
+        ]
+    )
+    fig_donut.update_layout(
+        margin={"t": 15, "b": 15, "l": 10, "r": 10},
+        height=360,
+        showlegend=True,
+        legend={"orientation": "h", "y": -0.05},
+        annotations=[{"text": f"<b>{total:,}</b><br>Reviews", "showarrow": False, "font": {"size": 16}}],
+    )
+    st.plotly_chart(fig_donut, width="stretch")
+
+with chart_right:
+    st.subheader(f"{granularity} Sentiment Trend")
+    dated = df.dropna(subset=["review_date"]).copy()
+    if dated.empty:
+        st.info("No timestamps available in this workspace to plot trends.")
+    else:
+        dated["review_date"] = pd.to_datetime(dated["review_date"], errors="coerce")
+        dated = dated.dropna(subset=["review_date"])
+        dated["period"] = dated["review_date"].dt.to_period("M" if granularity == "Monthly" else "W").dt.start_time
+        trend = (
+            dated.groupby(["period", "sentiment_label"], as_index=False)
+            .size()
+            .rename(columns={"size": "count"})
+        )
+        fig_trend = px.line(
+            trend,
+            x="period",
+            y="count",
+            color="sentiment_label",
+            color_discrete_map=SENTIMENT_COLORS,
+            markers=True,
+            labels={"period": "Period", "count": "Reviews", "sentiment_label": "Sentiment"},
+        )
+        fig_trend.update_layout(
+            margin={"t": 15, "b": 15, "l": 10, "r": 10},
+            height=360,
+            hovermode="x unified",
+            legend={"orientation": "h", "y": -0.18},
+        )
+        st.plotly_chart(fig_trend, width="stretch")
+
+st.divider()
+
+st.subheader("Aspect-Level Sentiment Breakdown")
+aspect_df = summarize_aspects(zip(df["aspects"].tolist(), df["sentiment_label"].tolist(), strict=True))
+if aspect_df.empty:
+    st.info("No configured product/food aspects matched in this workspace.")
+else:
+    top_n = aspect_df.head(10).sort_values("total", ascending=True)
+    fig_asp = go.Figure()
+    fig_asp.add_trace(
+        go.Bar(
+            y=top_n["aspect"],
+            x=top_n["positive"],
+            name="Positive",
+            orientation="h",
+            marker_color=SENTIMENT_COLORS["positive"],
+        )
+    )
+    fig_asp.add_trace(
+        go.Bar(
+            y=top_n["aspect"],
+            x=top_n["neutral"],
+            name="Neutral",
+            orientation="h",
+            marker_color=SENTIMENT_COLORS["neutral"],
+        )
+    )
+    fig_asp.add_trace(
+        go.Bar(
+            y=top_n["aspect"],
+            x=top_n["negative"],
+            name="Negative",
+            orientation="h",
+            marker_color=SENTIMENT_COLORS["negative"],
+        )
+    )
+    fig_asp.update_layout(
+        barmode="stack",
+        height=max(320, 42 * len(top_n)),
+        margin={"t": 15, "b": 15, "l": 10, "r": 10},
+        xaxis_title="Mentions",
+        yaxis_title="",
+        legend={"orientation": "h", "y": -0.15},
+    )
+    st.plotly_chart(fig_asp, width="stretch")
+
+    with st.expander("View Aspect Metrics Table"):
+        st.dataframe(
+            aspect_df[["aspect", "total", "positive", "neutral", "negative", "positive_pct", "negative_pct"]],
+            width="stretch",
+            hide_index=True,
+        )
+
+settings = get_settings()
+st.divider()
+st.subheader("Executive Snapshot")
+top_complaint = (
+    aspect_df.sort_values(["negative", "negative_pct"], ascending=False).iloc[0]["aspect"]
+    if not aspect_df.empty
+    else "N/A"
+)
+top_strength = (
+    aspect_df.sort_values(["positive", "positive_pct"], ascending=False).iloc[0]["aspect"]
+    if not aspect_df.empty
+    else "N/A"
+)
+st.info(
+    f"**Local Deterministic Summary:** Across **{total:,}** reviews, **{pos_pct:.1f}%** are positive "
+    f"and **{neg_pct:.1f}%** are negative, with **{mismatch_count:,}** rating-vs-sentiment mismatch alerts. "
+    f"Top praised aspect: **{top_strength}** · Top complaint aspect: **{top_complaint}**."
+)
+if settings.has_gemini:
+    st.caption("`GEMINI_API_KEY` detected — optional AI executive summary ready for integration.")
+else:
+    st.caption("Optional: set `GEMINI_API_KEY` in `.env` or Streamlit secrets to unlock AI-written narratives.")
