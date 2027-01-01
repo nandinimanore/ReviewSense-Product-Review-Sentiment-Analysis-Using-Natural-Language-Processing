@@ -17,7 +17,7 @@ from src.data_service import to_safe_csv_bytes  # noqa: E402
 from src.db import init_db, list_products, query_reviews_df, seed_demo_data  # noqa: E402
 from src.integrity_service import score_integrity, summarize_integrity  # noqa: E402
 from src.ml_service import render_highlighted_review_html  # noqa: E402
-from src.ui_theme import inject_theme  # noqa: E402
+from src.ui_theme import SENTIMENT_BADGES, inject_theme, page_header  # noqa: E402
 
 st.set_page_config(page_title="Review Explorer — ReviewSense", page_icon="🔎", layout="wide")
 inject_theme()
@@ -25,8 +25,11 @@ inject_theme()
 init_db()
 seed_demo_data()
 
-st.title("🔎 Review Explorer")
-st.caption("Search, slice by sentiment/rating/mismatch, inspect highlighted trigger words, and export safe CSVs.")
+page_header(
+    "🔎",
+    "Review Explorer",
+    "Search, slice by sentiment/rating/mismatch, inspect highlighted trigger words, and export safe CSVs.",
+)
 
 products = list_products()
 if not products:
@@ -157,11 +160,7 @@ st.dataframe(
 st.divider()
 st.subheader(f"Detailed Review Cards (Page {int(page_num)} / {total_pages})")
 
-BADGE_MAP = {
-    "positive": ("#DCFCE7", "#166534"),
-    "neutral": ("#F1F5F9", "#334155"),
-    "negative": ("#FEE2E2", "#991B1B"),
-}
+BADGE_MAP = dict(SENTIMENT_BADGES)
 
 for _, row in page_df.iterrows():
     label = str(row["sentiment_label"])

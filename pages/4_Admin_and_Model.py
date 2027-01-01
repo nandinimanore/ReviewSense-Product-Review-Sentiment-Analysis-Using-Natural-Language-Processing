@@ -17,7 +17,7 @@ if str(ROOT) not in sys.path:
 from src.config import get_settings  # noqa: E402
 from src.db import get_table_counts, init_db, list_audit_logs, seed_demo_data  # noqa: E402
 from src.ml_service import load_metadata  # noqa: E402
-from src.ui_theme import inject_theme  # noqa: E402
+from src.ui_theme import PALETTE, inject_theme, page_header, style_plotly_fig  # noqa: E402
 
 st.set_page_config(page_title="Admin & Model — ReviewSense", page_icon="🛠️", layout="wide")
 inject_theme()
@@ -34,8 +34,11 @@ seed_demo_data()
 settings = get_settings()
 meta = load_metadata()
 
-st.title("🛠️ Admin & Model Telemetry")
-st.caption("Model evaluation metrics, benchmark comparison, interactive confusion matrix, database health, and audit log.")
+page_header(
+    "🛠️",
+    "Admin & Model Telemetry",
+    "Model evaluation metrics, benchmark comparison, interactive confusion matrix, database health, and audit log.",
+)
 
 if not meta:
     st.warning("No model metadata found at `models/model_metadata.json`. Run `scripts/train.py` first.")
@@ -57,7 +60,7 @@ else:
 
     st.divider()
     c_cm, c_cls = st.columns([1.05, 1.0], gap="large")
-    with c_cm:
+    with c_cm.container(border=True):
         st.subheader("Held-Out Test Confusion Matrix")
         cm = np.array(meta.get("confusion_matrix", [[0, 0, 0], [0, 0, 0], [0, 0, 0]]))
         labels = [str(x).title() for x in meta.get("label_names", ["negative", "neutral", "positive"])]
@@ -81,12 +84,10 @@ else:
             xaxis_title="Predicted Sentiment",
             yaxis_title="True Sentiment",
             yaxis={"autorange": "reversed"},
-            height=360,
-            margin={"t": 20, "b": 40, "l": 40, "r": 20},
         )
-        st.plotly_chart(fig_cm, width="stretch")
+        st.plotly_chart(style_plotly_fig(fig_cm, height=380, showlegend=False, grid=False), width="stretch")
 
-    with c_cls:
+    with c_cls.container(border=True):
         st.subheader("Per-Class Precision / Recall / F1")
         per_class = meta.get("per_class", {})
         pc_rows = [
@@ -102,18 +103,16 @@ else:
         pc_df = pd.DataFrame(pc_rows)
         if not pc_df.empty:
             fig_pc = go.Figure()
-            for metric_name, color in [("Precision", "#2563EB"), ("Recall", "#10B981"), ("F1", "#F59E0B")]:
+            for metric_name, color in [
+                ("Precision", PALETTE["primary"]),
+                ("Recall", PALETTE["positive"]),
+                ("F1", PALETTE["warn"]),
+            ]:
                 fig_pc.add_trace(
                     go.Bar(name=metric_name, x=pc_df["Class"], y=pc_df[metric_name], marker_color=color)
                 )
-            fig_pc.update_layout(
-                barmode="group",
-                yaxis={"range": [0, 1.0], "title": "Score"},
-                height=240,
-                margin={"t": 15, "b": 25, "l": 10, "r": 10},
-                legend={"orientation": "h", "y": -0.25},
-            )
-            st.plotly_chart(fig_pc, width="stretch")
+            fig_pc.update_layout(barmode="group", yaxis={"range": [0, 1.0], "title": "Score"})
+            st.plotly_chart(style_plotly_fig(fig_pc, height=300), width="stretch")
             st.dataframe(pc_df, width="stretch", hide_index=True)
 
     bench = meta.get("benchmark", [])

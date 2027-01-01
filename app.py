@@ -15,7 +15,7 @@ if str(ROOT) not in sys.path:
 from src.auth import authenticate_user, get_demo_user, is_admin, register_user  # noqa: E402
 from src.config import get_settings  # noqa: E402
 from src.db import create_product, get_table_counts, init_db, list_products, seed_demo_data  # noqa: E402
-from src.ui_theme import badge, hero, inject_theme  # noqa: E402
+from src.ui_theme import badge, hero, inject_theme, sidebar_brand  # noqa: E402
 
 st.set_page_config(
     page_title="ReviewSense — Sentiment Analysis",
@@ -42,8 +42,7 @@ def _ensure_session_defaults() -> None:
 def _render_sidebar() -> None:
     settings = get_settings()
     with st.sidebar:
-        st.markdown(f"### 📊 {html.escape(settings.app_name)}")
-        st.caption(f"v{settings.version} · NLP Review Intelligence")
+        sidebar_brand(settings.app_name, f"v{settings.version} · Sentiment Intelligence")
         st.divider()
 
         user = st.session_state.get("user")

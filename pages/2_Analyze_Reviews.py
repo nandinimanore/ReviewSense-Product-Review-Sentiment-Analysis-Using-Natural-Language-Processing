@@ -32,7 +32,14 @@ from src.db import (  # noqa: E402
 from src.api_client import predict_review  # noqa: E402
 from src.ml_service import render_highlighted_review_html  # noqa: E402
 from src.sarcasm_service import detect_sarcasm  # noqa: E402
-from src.ui_theme import inject_theme  # noqa: E402
+from src.ui_theme import (  # noqa: E402
+    PALETTE,
+    SENTIMENT_BADGES,
+    SENTIMENT_COLORS,
+    inject_theme,
+    page_header,
+    style_plotly_fig,
+)
 
 st.set_page_config(page_title="Analyze Reviews — ReviewSense", page_icon="🔍", layout="wide")
 inject_theme()
@@ -41,17 +48,19 @@ init_db()
 seed_demo_data()
 settings = get_settings()
 
-st.title("🔍 Analyze Reviews")
-st.caption("Inspect a single review with word-level attribution or run batch sentiment scoring on CSV files.")
+page_header(
+    "🔍",
+    "Analyze Reviews",
+    "Inspect a single review with word-level attribution or run batch sentiment scoring on CSV files.",
+)
 
 products = list_products()
 options = {p["id"]: p["name"] for p in products}
 ids = list(options.keys()) if options else []
 
 BADGE_STYLES = {
-    "positive": ("#DCFCE7", "#166534", "#10B981"),
-    "neutral": ("#F1F5F9", "#334155", "#64748B"),
-    "negative": ("#FEE2E2", "#991B1B", "#EF4444"),
+    label: (SENTIMENT_BADGES[label][0], SENTIMENT_BADGES[label][1], SENTIMENT_COLORS[label])
+    for label in ("positive", "neutral", "negative")
 }
 
 tab_single, tab_batch = st.tabs(["Single Review Analyzer", "Batch CSV Uploader"])
@@ -163,8 +172,9 @@ with tab_single:
                 st.markdown("**Detected Aspects:**")
                 if aspects:
                     tags_html = " ".join(
-                        f"<span style='display:inline-block;background:#EFF6FF;color:#1D4ED8;"
-                        f"border:1px solid #BFDBFE;padding:0.2rem 0.65rem;border-radius:999px;"
+                        f"<span style='display:inline-block;background:{PALETTE['primary_soft']};"
+                        f"color:{PALETTE['primary_dark']};border:1px solid #BFDBFE;"
+                        f"padding:0.2rem 0.65rem;border-radius:999px;"
                         f"font-size:0.82rem;font-weight:600;margin-right:0.35rem;margin-bottom:0.35rem;'>"
                         f"{html.escape(a.title())}</span>"
                         for a in aspects
@@ -182,22 +192,26 @@ with tab_single:
                             x=[probs["negative"] * 100, probs["neutral"] * 100, probs["positive"] * 100],
                             y=["Negative", "Neutral", "Positive"],
                             orientation="h",
-                            marker_color=["#EF4444", "#64748B", "#10B981"],
+                            marker_color=[
+                                SENTIMENT_COLORS["negative"],
+                                SENTIMENT_COLORS["neutral"],
+                                SENTIMENT_COLORS["positive"],
+                            ],
                             text=[
                                 f"{probs['negative']:.1%}",
                                 f"{probs['neutral']:.1%}",
                                 f"{probs['positive']:.1%}",
                             ],
                             textposition="auto",
+                            textfont={"color": PALETTE["ink"]},
                         )
                     ]
                 )
-                fig_prob.update_layout(
-                    xaxis={"range": [0, 100], "title": "Probability (%)"},
-                    height=210,
-                    margin={"t": 10, "b": 25, "l": 10, "r": 15},
+                fig_prob.update_layout(xaxis={"range": [0, 100], "title": "Probability (%)"})
+                st.plotly_chart(
+                    style_plotly_fig(fig_prob, height=210, horizontal=True, showlegend=False),
+                    width="stretch",
                 )
-                st.plotly_chart(fig_prob, width="stretch")
 
                 tc1, tc2 = st.columns(2)
                 with tc1:

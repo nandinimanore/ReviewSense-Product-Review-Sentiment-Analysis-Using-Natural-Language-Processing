@@ -23,13 +23,13 @@ from src.compare_service import (  # noqa: E402
     split_workspace_for_comparison,
 )
 from src.db import init_db, list_products, query_reviews_df, seed_demo_data  # noqa: E402
-from src.ui_theme import badge, hero, inject_theme  # noqa: E402
+from src.ui_theme import PALETTE, badge, inject_theme, page_header, style_plotly_fig  # noqa: E402
 
 st.set_page_config(page_title="Compare Products — ReviewSense", page_icon="⚖️", layout="wide")
 inject_theme()
 
-_COLOR_A = "#2563EB"
-_COLOR_B = "#F59E0B"
+_COLOR_A = PALETTE["primary"]
+_COLOR_B = PALETTE["compare_b"]
 
 
 def _delta_card(label: str, value_a: str, value_b: str, delta: float, higher_better: bool | None) -> None:
@@ -42,10 +42,10 @@ def _delta_card(label: str, value_a: str, value_b: str, delta: float, higher_bet
         arrow = "▲" if delta > 0 else "▼"
     st.markdown(
         f'<div class="rs-card">'
-        f'<p style="margin:0 0 .3rem 0;color:#64748B;font-weight:600;text-transform:uppercase;'
+        f'<p style="margin:0 0 .3rem 0;color:{PALETTE["muted"]};font-weight:600;text-transform:uppercase;'
         f'font-size:.72rem;letter-spacing:.03em;">{html.escape(label)}</p>'
         f'<h4 style="margin:0 0 .5rem 0;">{html.escape(value_a)} '
-        f'<span style="color:#94A3B8;">→</span> {html.escape(value_b)}</h4>'
+        f'<span style="color:{PALETTE["faint"]};">→</span> {html.escape(value_b)}</h4>'
         f'{badge(f"{arrow} {delta:+.1f}", kind)}'
         f"</div>",
         unsafe_allow_html=True,
@@ -55,8 +55,9 @@ def _delta_card(label: str, value_a: str, value_b: str, delta: float, higher_bet
 init_db()
 seed_demo_data()
 
-hero(
-    "⚖️ Compare Products",
+page_header(
+    "⚖️",
+    "Compare Products",
     "Benchmark two workspaces head-to-head on sentiment, ratings, trust signals, and aspect-level risk.",
 )
 
@@ -122,56 +123,58 @@ for start in range(0, len(card_specs), 3):
             _delta_card(*spec)
 
 st.divider()
-st.subheader("Sentiment Mix")
-fig_sent = go.Figure(
-    data=[
-        go.Bar(
-            name=name_a,
-            x=["Positive", "Neutral", "Negative"],
-            y=[metrics_a["pos_pct"], metrics_a["neu_pct"], metrics_a["neg_pct"]],
-            marker_color=_COLOR_A,
-        ),
-        go.Bar(
-            name=name_b,
-            x=["Positive", "Neutral", "Negative"],
-            y=[metrics_b["pos_pct"], metrics_b["neu_pct"], metrics_b["neg_pct"]],
-            marker_color=_COLOR_B,
-        ),
-    ]
-)
-fig_sent.update_layout(
-    barmode="group",
-    height=380,
-    yaxis_title="% of reviews",
-    margin={"t": 15, "b": 15, "l": 10, "r": 10},
-    legend={"orientation": "h", "y": -0.18},
-)
-st.plotly_chart(fig_sent, width="stretch")
-
-st.divider()
-st.subheader("Aspect Risk — Negative Rate")
-aspect_a = summarize_aspects(zip(df_a["aspects"].tolist(), df_a["sentiment_label"].tolist(), strict=True))
-aspect_b = summarize_aspects(zip(df_b["aspects"].tolist(), df_b["sentiment_label"].tolist(), strict=True))
-shared = shared_aspect_negative(aspect_a, aspect_b)
-if shared.empty:
-    st.info("No product/food aspects are mentioned in both selections, so no aspect comparison is available.")
-else:
-    plot_df = shared.sort_values("neg_a", ascending=True)
-    fig_asp = go.Figure(
+with st.container(border=True):
+    st.subheader("Sentiment Mix")
+    fig_sent = go.Figure(
         data=[
-            go.Bar(name=name_a, y=plot_df["aspect"], x=plot_df["neg_a"], orientation="h", marker_color=_COLOR_A),
-            go.Bar(name=name_b, y=plot_df["aspect"], x=plot_df["neg_b"], orientation="h", marker_color=_COLOR_B),
+            go.Bar(
+                name=name_a,
+                x=["Positive", "Neutral", "Negative"],
+                y=[metrics_a["pos_pct"], metrics_a["neu_pct"], metrics_a["neg_pct"]],
+                marker_color=_COLOR_A,
+            ),
+            go.Bar(
+                name=name_b,
+                x=["Positive", "Neutral", "Negative"],
+                y=[metrics_b["pos_pct"], metrics_b["neu_pct"], metrics_b["neg_pct"]],
+                marker_color=_COLOR_B,
+            ),
         ]
     )
-    fig_asp.update_layout(
-        barmode="group",
-        height=max(320, 46 * len(plot_df)),
-        xaxis_title="Negative rate (%)",
-        yaxis_title="",
-        margin={"t": 15, "b": 15, "l": 10, "r": 10},
-        legend={"orientation": "h", "y": -0.15},
+    fig_sent.update_layout(barmode="group", yaxis_title="% of reviews")
+    st.plotly_chart(style_plotly_fig(fig_sent, height=380), width="stretch")
+
+st.divider()
+with st.container(border=True):
+    st.subheader("Aspect Risk — Negative Rate")
+    aspect_a = summarize_aspects(
+        zip(df_a["aspects"].tolist(), df_a["sentiment_label"].tolist(), strict=True)
     )
-    st.plotly_chart(fig_asp, width="stretch")
+    aspect_b = summarize_aspects(
+        zip(df_b["aspects"].tolist(), df_b["sentiment_label"].tolist(), strict=True)
+    )
+    shared = shared_aspect_negative(aspect_a, aspect_b)
+    if shared.empty:
+        st.info("No product/food aspects are mentioned in both selections, so no aspect comparison is available.")
+    else:
+        plot_df = shared.sort_values("neg_a", ascending=True)
+        fig_asp = go.Figure(
+            data=[
+                go.Bar(
+                    name=name_a, y=plot_df["aspect"], x=plot_df["neg_a"],
+                    orientation="h", marker_color=_COLOR_A,
+                ),
+                go.Bar(
+                    name=name_b, y=plot_df["aspect"], x=plot_df["neg_b"],
+                    orientation="h", marker_color=_COLOR_B,
+                ),
+            ]
+        )
+        fig_asp.update_layout(barmode="group", xaxis_title="Negative rate (%)", yaxis_title="")
+        st.plotly_chart(
+            style_plotly_fig(fig_asp, height=max(320, 46 * len(plot_df)), horizontal=True),
+            width="stretch",
+        )
 
 st.divider()
 st.subheader("Automated Verdict")

@@ -26,7 +26,12 @@ from src.insight_service import (  # noqa: E402
 from src.ml_service import load_metadata  # noqa: E402
 from src.report_service import generate_executive_pdf  # noqa: E402
 from src.text_cleaning import clean_text  # noqa: E402
-from src.ui_theme import inject_theme  # noqa: E402
+from src.ui_theme import (  # noqa: E402
+    SENTIMENT_COLORS,
+    inject_theme,
+    page_header,
+    style_plotly_fig,
+)
 
 st.set_page_config(page_title="Overview Dashboard — ReviewSense", page_icon="📈", layout="wide")
 inject_theme()
@@ -47,12 +52,6 @@ def _build_executive_pdf(
         macro_f1=macro_f1,
     )
 
-
-SENTIMENT_COLORS = {
-    "positive": "#10B981",
-    "neutral": "#64748B",
-    "negative": "#EF4444",
-}
 
 # Common English + e-commerce boilerplate words filtered out of the word clouds.
 _WORDCLOUD_STOPWORDS: frozenset[str] = frozenset(
@@ -80,8 +79,11 @@ _WORDCLOUD_COLORMAPS = {
 init_db()
 seed_demo_data()
 
-st.title("📈 Overview Dashboard")
-st.caption("Executive sentiment pulse across ratings, trends, mismatches, and product aspects.")
+page_header(
+    "📈",
+    "Overview Dashboard",
+    "Executive sentiment pulse across ratings, trends, mismatches, and product aspects.",
+)
 
 products = list_products()
 if not products:
@@ -135,7 +137,7 @@ k6.metric("Mismatch Alerts", f"{mismatch_count:,}", delta=f"{(mismatch_count / t
 st.divider()
 
 chart_left, chart_right = st.columns([1.0, 1.8], gap="large")
-with chart_left:
+with chart_left.container(border=True):
     st.subheader("Sentiment Distribution")
     donut_df = pd.DataFrame(
         {
@@ -165,15 +167,17 @@ with chart_left:
         ]
     )
     fig_donut.update_layout(
-        margin={"t": 15, "b": 15, "l": 10, "r": 10},
-        height=360,
-        showlegend=True,
-        legend={"orientation": "h", "y": -0.05},
-        annotations=[{"text": f"<b>{total:,}</b><br>Reviews", "showarrow": False, "font": {"size": 16}}],
+        annotations=[
+            {
+                "text": f"<b>{total:,}</b><br>Reviews",
+                "showarrow": False,
+                "font": {"size": 17, "color": "#0F172A"},
+            }
+        ],
     )
-    st.plotly_chart(fig_donut, width="stretch")
+    st.plotly_chart(style_plotly_fig(fig_donut, height=360), width="stretch")
 
-with chart_right:
+with chart_right.container(border=True):
     st.subheader(f"{granularity} Sentiment Trend")
     dated = df.dropna(subset=["review_date"]).copy()
     if dated.empty:
@@ -196,66 +200,62 @@ with chart_right:
             markers=True,
             labels={"period": "Period", "count": "Reviews", "sentiment_label": "Sentiment"},
         )
-        fig_trend.update_layout(
-            margin={"t": 15, "b": 15, "l": 10, "r": 10},
-            height=360,
-            hovermode="x unified",
-            legend={"orientation": "h", "y": -0.18},
-        )
-        st.plotly_chart(fig_trend, width="stretch")
+        fig_trend.update_layout(hovermode="x unified")
+        st.plotly_chart(style_plotly_fig(fig_trend, height=360), width="stretch")
 
 st.divider()
 
-st.subheader("Aspect-Level Sentiment Breakdown")
-aspect_df = summarize_aspects(zip(df["aspects"].tolist(), df["sentiment_label"].tolist(), strict=True))
-if aspect_df.empty:
-    st.info("No configured product/food aspects matched in this workspace.")
-else:
-    top_n = aspect_df.head(10).sort_values("total", ascending=True)
-    fig_asp = go.Figure()
-    fig_asp.add_trace(
-        go.Bar(
-            y=top_n["aspect"],
-            x=top_n["positive"],
-            name="Positive",
-            orientation="h",
-            marker_color=SENTIMENT_COLORS["positive"],
+with st.container(border=True):
+    st.subheader("Aspect-Level Sentiment Breakdown")
+    aspect_df = summarize_aspects(
+        zip(df["aspects"].tolist(), df["sentiment_label"].tolist(), strict=True)
+    )
+    if aspect_df.empty:
+        st.info("No configured product/food aspects matched in this workspace.")
+    else:
+        top_n = aspect_df.head(10).sort_values("total", ascending=True)
+        fig_asp = go.Figure()
+        fig_asp.add_trace(
+            go.Bar(
+                y=top_n["aspect"],
+                x=top_n["positive"],
+                name="Positive",
+                orientation="h",
+                marker_color=SENTIMENT_COLORS["positive"],
+            )
         )
-    )
-    fig_asp.add_trace(
-        go.Bar(
-            y=top_n["aspect"],
-            x=top_n["neutral"],
-            name="Neutral",
-            orientation="h",
-            marker_color=SENTIMENT_COLORS["neutral"],
+        fig_asp.add_trace(
+            go.Bar(
+                y=top_n["aspect"],
+                x=top_n["neutral"],
+                name="Neutral",
+                orientation="h",
+                marker_color=SENTIMENT_COLORS["neutral"],
+            )
         )
-    )
-    fig_asp.add_trace(
-        go.Bar(
-            y=top_n["aspect"],
-            x=top_n["negative"],
-            name="Negative",
-            orientation="h",
-            marker_color=SENTIMENT_COLORS["negative"],
+        fig_asp.add_trace(
+            go.Bar(
+                y=top_n["aspect"],
+                x=top_n["negative"],
+                name="Negative",
+                orientation="h",
+                marker_color=SENTIMENT_COLORS["negative"],
+            )
         )
-    )
-    fig_asp.update_layout(
-        barmode="stack",
-        height=max(320, 42 * len(top_n)),
-        margin={"t": 15, "b": 15, "l": 10, "r": 10},
-        xaxis_title="Mentions",
-        yaxis_title="",
-        legend={"orientation": "h", "y": -0.15},
-    )
-    st.plotly_chart(fig_asp, width="stretch")
-
-    with st.expander("View Aspect Metrics Table"):
-        st.dataframe(
-            aspect_df[["aspect", "total", "positive", "neutral", "negative", "positive_pct", "negative_pct"]],
+        fig_asp.update_layout(barmode="stack", xaxis_title="Mentions", yaxis_title="")
+        st.plotly_chart(
+            style_plotly_fig(fig_asp, height=max(320, 42 * len(top_n)), horizontal=True),
             width="stretch",
-            hide_index=True,
         )
+
+        with st.expander("View Aspect Metrics Table"):
+            st.dataframe(
+                aspect_df[
+                    ["aspect", "total", "positive", "neutral", "negative", "positive_pct", "negative_pct"]
+                ],
+                width="stretch",
+                hide_index=True,
+            )
 
 st.divider()
 st.subheader("🧭 Sentiment Root-Cause & Aspect Network")
@@ -267,7 +267,7 @@ st.caption(
 net_left, net_right = st.columns([1.25, 1.0], gap="large")
 
 nodes_df, edges_df = build_aspect_cooccurrence(df["aspects"].tolist())
-with net_left:
+with net_left.container(border=True):
     if nodes_df.empty or edges_df.empty:
         st.info("Not enough co-occurring aspects in this workspace to draw a network.")
     else:
@@ -316,15 +316,13 @@ with net_left:
                 showlegend=False,
             )
         )
-        fig_net.update_layout(
-            height=430,
-            margin={"t": 10, "b": 10, "l": 10, "r": 10},
-            xaxis={"visible": False},
-            yaxis={"visible": False},
+        fig_net.update_layout(xaxis={"visible": False}, yaxis={"visible": False})
+        st.plotly_chart(
+            style_plotly_fig(fig_net, height=430, showlegend=False, grid=False),
+            width="stretch",
         )
-        st.plotly_chart(fig_net, width="stretch")
 
-with net_right:
+with net_right.container(border=True):
     root_cause = compute_root_cause(df, recent_days=30, prior_days=30)
     if root_cause.empty:
         # Fall back to a data-driven split so shorter demo ranges still yield insight.
