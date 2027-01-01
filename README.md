@@ -8,6 +8,7 @@
 - **Achieved Model Performance (`models/sentiment_logreg_v1.joblib`, `0.43 MB`):** `LogisticRegression` won 3-fold CV (`0.7555 ± 0.0013`) with **Test Accuracy `75.83%`**, **Test Macro F1 `0.7583`**, and **`0.233 ms/review`** latency across `11,250` held-out balanced reviews.
 - **Word-Level Explainability:** Highlights positive and negative trigger words using native `coef_ * tfidf_value` attribution (safely escaped via `html.escape()` against XSS).
 - **Aspect-Based Sentiment Mining:** Tracks 9 product/food dimensions (`taste`, `flavor`, `freshness`, `quality`, `packaging`, `delivery`, `price`, `value`, `ingredients`).
+- **Interactive Sentiment Word Clouds:** Per-sentiment (`positive`/`neutral`/`negative`) and combined word clouds on the Overview Dashboard, rendered from cleaned review text with e-commerce stopword filtering.
 - **Rating-vs-Sentiment Mismatch Detection:** Flags high-star reviews with strongly negative text and low-star reviews with glowing praise.
 - **Batch CSV Upload & Persistence:** Auto-maps column aliases (`Text`/`body`/`review`, `Summary`/`title`, `Score`/`rating`, `Time`/`date`, `ProductId`), validates `<= 50 MB` / `<= 25,000 rows`, saves to SQLite (`data/reviewsense.db`) or PostgreSQL (`DATABASE_URL`), and exports formula-injection-safe CSVs.
 - **Auth & Demo Workspace:** `bcrypt`-hashed login/signup plus one-click **Try Demo Workspace** preloaded with **500 real analyzed Amazon Fine Food Reviews**.

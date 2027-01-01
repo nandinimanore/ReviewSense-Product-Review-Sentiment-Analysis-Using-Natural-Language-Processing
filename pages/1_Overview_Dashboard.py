@@ -9,6 +9,7 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
+from wordcloud import WordCloud
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -17,6 +18,7 @@ if str(ROOT) not in sys.path:
 from src.aspect_service import summarize_aspects  # noqa: E402
 from src.config import get_settings  # noqa: E402
 from src.db import init_db, list_products, query_reviews_df, seed_demo_data  # noqa: E402
+from src.text_cleaning import clean_text  # noqa: E402
 
 st.set_page_config(page_title="Overview Dashboard — ReviewSense", page_icon="📈", layout="wide")
 
@@ -24,6 +26,29 @@ SENTIMENT_COLORS = {
     "positive": "#10B981",
     "neutral": "#64748B",
     "negative": "#EF4444",
+}
+
+# Common English + e-commerce boilerplate words filtered out of the word clouds.
+_WORDCLOUD_STOPWORDS: frozenset[str] = frozenset(
+    {
+        "a", "an", "the", "and", "or", "but", "if", "of", "to", "in", "on", "at", "for",
+        "with", "as", "by", "from", "is", "are", "was", "were", "be", "been", "being",
+        "am", "do", "does", "did", "have", "has", "had", "i", "me", "my", "we", "our",
+        "you", "your", "he", "she", "it", "its", "they", "them", "their", "this", "that",
+        "these", "those", "so", "than", "then", "too", "very", "just", "also", "not",
+        "no", "all", "any", "some", "more", "most", "much", "many", "out", "up", "down",
+        "over", "again", "only", "own", "same", "such", "can", "will", "would", "could",
+        "should", "may", "might", "must", "one", "two", "get", "got", "really", "even",
+        "product", "amazon", "review", "item", "buy", "bought", "purchase", "purchased",
+        "use", "used", "using", "br", "nbsp", "quot", "amp",
+    }
+)
+
+_WORDCLOUD_COLORMAPS = {
+    "positive": "Greens",
+    "neutral": "Blues",
+    "negative": "Reds",
+    "all": "viridis",
 }
 
 init_db()
@@ -205,6 +230,39 @@ else:
             width="stretch",
             hide_index=True,
         )
+
+st.divider()
+st.subheader("☁️ Word Clouds by Sentiment")
+st.caption("Most frequent terms per sentiment bucket, rendered from cleaned review text.")
+
+_wc_segments: dict[str, str | None] = {
+    "Positive": "positive",
+    "Neutral": "neutral",
+    "Negative": "negative",
+    "All Reviews": None,
+}
+_wc_tabs = st.tabs(list(_wc_segments.keys()))
+for _tab, (_title, _label) in zip(_wc_tabs, _wc_segments.items(), strict=True):
+    with _tab:
+        _subset = df if _label is None else df[df["sentiment_label"] == _label]
+        _corpus = " ".join(
+            clean_text(b) for b in _subset["body"].tolist() if isinstance(b, str) and b.strip()
+        )
+        if len(_corpus.split()) < 15:
+            st.info("Not enough review text in this segment to render a word cloud.")
+            continue
+        _cloud = WordCloud(
+            width=1000,
+            height=420,
+            background_color="white",
+            colormap=_WORDCLOUD_COLORMAPS["all" if _label is None else _label],
+            max_words=120,
+            stopwords=_WORDCLOUD_STOPWORDS,
+            prefer_horizontal=0.95,
+            collocations=False,
+            random_state=42,
+        ).generate(_corpus)
+        st.image(_cloud.to_array(), width="stretch")
 
 settings = get_settings()
 st.divider()

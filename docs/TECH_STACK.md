@@ -5,8 +5,9 @@
 | Layer | Technology | Version Range | Why Chosen |
 | --- | --- | --- | --- |
 | **Runtime** | Python | `3.11+` (tested on `3.14.6` local, `3.11/3.12` CI/Cloud) | Modern typing, fast runtime, universal ML ecosystem support |
-| **Web Frontend & Server** | Streamlit | `>=1.39.0,<2.0.0` | Single-language multi-page app, free Community Cloud deployment, built-in caching (`@st.cache_resource`) |
+| **Web Frontend & Server** | Streamlit | `>=1.51.0,<2.0.0` | Single-language multi-page app, free Community Cloud deployment, built-in caching (`@st.cache_resource`) |
 | **Interactive Charts** | Plotly | `>=5.24.0,<7.0.0` | Crisp responsive Donut, Trend Line, Aspect Bars, and Confusion Matrix heatmaps with hover tooltips |
+| **Word Clouds** | wordcloud | `>=1.9.0,<2.0.0` | Dependency-light, fast word-cloud rendering for the Dashboard per-sentiment word clouds |
 | **NLP & ML Pipeline** | scikit-learn | `>=1.5.0,<2.0.0` | Fast, reliable TF-IDF + linear models (`LogisticRegression`, `MultinomialNB`, `LinearSVC`) with exact token weights |
 | **Model Serialization** | joblib | `>=1.4.0,<2.0.0` | Efficient compression and memory-mapping for scikit-learn pipelines |
 | **Data Processing** | pandas & numpy | `pandas >=2.2`, `numpy >=1.26` | Vectorized CSV parsing, stratified sampling, fast batch transforms |

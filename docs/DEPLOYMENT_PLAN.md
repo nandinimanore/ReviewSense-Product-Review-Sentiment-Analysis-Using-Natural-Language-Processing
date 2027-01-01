@@ -32,7 +32,7 @@ DATABASE_URL = "postgresql+psycopg://USER:PASSWORD@HOST/DBNAME?sslmode=require"
 ## Post-Deployment Verification Checklist
 
 - [ ] App loads with zero stack traces and displays login/signup + **Try Demo Workspace**.
-- [ ] Overview Dashboard renders KPIs, Donut, Trend Line, and Aspect bars from seeded demo data.
+- [ ] Overview Dashboard renders KPIs, Donut, Trend Line, Aspect bars, and per-sentiment Word Clouds from seeded demo data.
 - [ ] Single Review Analyzer classifies negative negated reviews (e.g., `"not good at all"`) as `negative` and displays highlighted trigger words.
 - [ ] Batch CSV Uploader accepts `data/sample/demo_food_reviews_500.csv` and persists results cleanly.
 - [ ] Review Explorer filters by mismatch and exports formula-safe CSV.

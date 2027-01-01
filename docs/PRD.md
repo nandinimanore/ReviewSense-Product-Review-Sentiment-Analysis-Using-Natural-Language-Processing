@@ -21,7 +21,7 @@ E-commerce catalogs accumulate thousands of unstructured customer reviews whose 
 - Pre-seeded demo workspace loaded with 500 real Amazon Fine Food Reviews analyzed at bootstrap.
 - Single-review live analysis with probability bars, highlighted trigger words, aspect tags, and mismatch alert.
 - Batch CSV upload (`<= 50 MB`, `<= 25,000 rows`) with automatic column alias mapping, progress tracking, DB persistence, and summary preview.
-- Overview Dashboard with KPIs, Sentiment Donut, weekly/monthly Trend Line, and Positive vs. Negative Aspect Bars.
+- Overview Dashboard with KPIs, Sentiment Donut, weekly/monthly Trend Line, Positive vs. Negative Aspect Bars, and per-sentiment Word Clouds.
 - Review Explorer with keyword search, sentiment filter, star-rating filter, mismatch-only toggle, paginated grid, expandable safe detail view, and formula-safe CSV export.
 - Admin & Model console with active model metrics, interactive Confusion Matrix, DB table counts, and audit log viewer.
 - Optional env-gated hooks for `GEMINI_API_KEY` (executive summary) and `HF_TOKEN` (remote transformer comparison).
@@ -39,7 +39,7 @@ E-commerce catalogs accumulate thousands of unstructured customer reviews whose 
 | FR-02 | Product Workspaces | P0 | Authenticated users can select or create product workspaces to isolate uploads. |
 | FR-03 | Single Review Analyzer | P0 | Paste title, body, and optional star rating (1–5) to see label, probabilities, confidence, trigger words, aspects, and mismatch flag. |
 | FR-04 | Batch CSV Upload | P0 | Validate size/row limits, auto-map aliases, run batched inference, save jobs/reviews/predictions to DB. |
-| FR-05 | Overview Dashboard | P0 | Render 6 KPIs, Donut chart, Weekly/Monthly Trend Line, and Aspect Positive vs. Negative bars. |
+| FR-05 | Overview Dashboard | P0 | Render 6 KPIs, Donut chart, Weekly/Monthly Trend Line, Aspect Positive vs. Negative bars, and per-sentiment Word Clouds. |
 | FR-06 | Review Explorer | P0 | Search, multi-filter, paginate, inspect highlighted words safely, and export sanitized CSV. |
 | FR-07 | Admin & Model Console | P1 | Display `model_metadata.json` metrics, benchmark comparison, interactive Confusion Matrix, DB stats, and audit logs. |
 | FR-08 | Optional AI Summary | P2 | When `GEMINI_API_KEY` is configured, offer one-click executive summary generation; otherwise display graceful offline notice. |
