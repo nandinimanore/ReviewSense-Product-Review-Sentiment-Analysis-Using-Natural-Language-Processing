@@ -23,11 +23,30 @@ from src.insight_service import (  # noqa: E402
     compute_network_layout,
     compute_root_cause,
 )
+from src.ml_service import load_metadata  # noqa: E402
+from src.report_service import generate_executive_pdf  # noqa: E402
 from src.text_cleaning import clean_text  # noqa: E402
 from src.ui_theme import inject_theme  # noqa: E402
 
 st.set_page_config(page_title="Overview Dashboard — ReviewSense", page_icon="📈", layout="wide")
 inject_theme()
+
+
+@st.cache_data(show_spinner="Building executive PDF report…")
+def _build_executive_pdf(
+    workspace_name: str,
+    model_version: str,
+    macro_f1: float,
+    _df: pd.DataFrame,
+) -> bytes:
+    """Cache the generated PDF so widget re-runs do not rebuild it every time."""
+    return generate_executive_pdf(
+        workspace_name,
+        _df,
+        model_version=model_version,
+        macro_f1=macro_f1,
+    )
+
 
 SENTIMENT_COLORS = {
     "positive": "#10B981",
@@ -407,3 +426,27 @@ if settings.has_gemini:
     st.caption("`GEMINI_API_KEY` detected — optional AI executive summary ready for integration.")
 else:
     st.caption("Optional: set `GEMINI_API_KEY` in `.env` or Streamlit secrets to unlock AI-written narratives.")
+
+# --- One-click executive PDF report -----------------------------------------
+st.divider()
+st.subheader("📄 Executive Report")
+st.caption("Download a polished 1–2 page PDF summary of this workspace — KPI table, aspect highlights, and recommended actions.")
+
+_workspace_name = next((p["name"] for p in products if p["id"] == selected_id), "Workspace")
+_meta = load_metadata()
+try:
+    _pdf_bytes = _build_executive_pdf(
+        _workspace_name,
+        str(_meta.get("model_version", "sentiment_logreg_v1")),
+        float(_meta.get("macro_f1", 0.0)),
+        df,
+    )
+    st.download_button(
+        "⬇️ Download Executive PDF Report",
+        data=_pdf_bytes,
+        file_name=f"reviewsense_executive_report_workspace_{selected_id}.pdf",
+        mime="application/pdf",
+        width="stretch",
+    )
+except Exception as exc:  # pragma: no cover - defensive: never break the dashboard
+    st.warning(f"Executive PDF report is temporarily unavailable: {exc}")
