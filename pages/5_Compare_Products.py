@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import html
 import sys
 from pathlib import Path
 
@@ -23,7 +22,14 @@ from src.compare_service import (  # noqa: E402
     split_workspace_for_comparison,
 )
 from src.db import init_db, list_products, query_reviews_df, seed_demo_data  # noqa: E402
-from src.ui_theme import PALETTE, badge, inject_theme, page_header, style_plotly_fig  # noqa: E402
+from src.ui_theme import (  # noqa: E402
+    PALETTE,
+    inject_theme,
+    panel_label,
+    render_kpi_card,
+    render_page_header,
+    style_plotly_fig,
+)
 
 st.set_page_config(page_title="Compare Products — ReviewSense", page_icon="⚖️", layout="wide")
 inject_theme()
@@ -33,32 +39,31 @@ _COLOR_B = PALETTE["compare_b"]
 
 
 def _delta_card(label: str, value_a: str, value_b: str, delta: float, higher_better: bool | None) -> None:
-    """Render one themed metric card showing A → B plus a colour-coded delta pill."""
+    """Render one KPI card showing A → B plus a colour-coded delta pill."""
     if delta == 0 or higher_better is None:
         kind, arrow = "neutral", "="
     else:
         is_better = (delta > 0) if higher_better else (delta < 0)
         kind = "positive" if is_better else "negative"
         arrow = "▲" if delta > 0 else "▼"
-    st.markdown(
-        f'<div class="rs-card">'
-        f'<p style="margin:0 0 .3rem 0;color:{PALETTE["muted"]};font-weight:600;text-transform:uppercase;'
-        f'font-size:.72rem;letter-spacing:.03em;">{html.escape(label)}</p>'
-        f'<h4 style="margin:0 0 .5rem 0;">{html.escape(value_a)} '
-        f'<span style="color:{PALETTE["faint"]};">→</span> {html.escape(value_b)}</h4>'
-        f'{badge(f"{arrow} {delta:+.1f}", kind)}'
-        f"</div>",
-        unsafe_allow_html=True,
+    render_kpi_card(
+        label,
+        f"{value_a} → {value_b}",
+        delta=f"{arrow} {delta:+.1f}",
+        accent_color=PALETTE["compare_b"],
+        icon="⚖️",
+        delta_kind=kind,
     )
 
 
 init_db()
 seed_demo_data()
 
-page_header(
-    "⚖️",
+render_page_header(
+    "Benchmark",
     "Compare Products",
     "Benchmark two workspaces head-to-head on sentiment, ratings, trust signals, and aspect-level risk.",
+    badges=["A/B Benchmark", "Shared Model", "Aspect Risk"],
 )
 
 products = list_products()
@@ -123,8 +128,8 @@ for start in range(0, len(card_specs), 3):
             _delta_card(*spec)
 
 st.divider()
-with st.container(border=True):
-    st.subheader("Sentiment Mix")
+with st.container(key="rs-panel-sentiment-mix"):
+    panel_label("Sentiment Mix")
     fig_sent = go.Figure(
         data=[
             go.Bar(
@@ -145,8 +150,8 @@ with st.container(border=True):
     st.plotly_chart(style_plotly_fig(fig_sent, height=380), width="stretch")
 
 st.divider()
-with st.container(border=True):
-    st.subheader("Aspect Risk — Negative Rate")
+with st.container(key="rs-panel-aspect-risk"):
+    panel_label("Aspect Risk — Negative Rate")
     aspect_a = summarize_aspects(
         zip(df_a["aspects"].tolist(), df_a["sentiment_label"].tolist(), strict=True)
     )

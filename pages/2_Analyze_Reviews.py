@@ -37,7 +37,9 @@ from src.ui_theme import (  # noqa: E402
     SENTIMENT_BADGES,
     SENTIMENT_COLORS,
     inject_theme,
-    page_header,
+    panel_label,
+    render_kpi_card,
+    render_page_header,
     style_plotly_fig,
 )
 
@@ -48,10 +50,11 @@ init_db()
 seed_demo_data()
 settings = get_settings()
 
-page_header(
-    "🔍",
+render_page_header(
+    "NLP Workbench",
     "Analyze Reviews",
     "Inspect a single review with word-level attribution or run batch sentiment scoring on CSV files.",
+    badges=["LIVE NLP", "Word Attribution", "Batch CSV"],
 )
 
 products = list_products()
@@ -184,56 +187,59 @@ with tab_single:
                     st.caption("No specific product/food aspects matched.")
 
             with top_r:
-                st.markdown("**Class Probability Breakdown**")
-                probs = res["probabilities"]
-                fig_prob = go.Figure(
-                    data=[
-                        go.Bar(
-                            x=[probs["negative"] * 100, probs["neutral"] * 100, probs["positive"] * 100],
-                            y=["Negative", "Neutral", "Positive"],
-                            orientation="h",
-                            marker_color=[
-                                SENTIMENT_COLORS["negative"],
-                                SENTIMENT_COLORS["neutral"],
-                                SENTIMENT_COLORS["positive"],
-                            ],
-                            text=[
-                                f"{probs['negative']:.1%}",
-                                f"{probs['neutral']:.1%}",
-                                f"{probs['positive']:.1%}",
-                            ],
-                            textposition="auto",
-                            textfont={"color": PALETTE["ink"]},
-                        )
-                    ]
-                )
-                fig_prob.update_layout(xaxis={"range": [0, 100], "title": "Probability (%)"})
-                st.plotly_chart(
-                    style_plotly_fig(fig_prob, height=210, horizontal=True, showlegend=False),
-                    width="stretch",
-                )
+                with st.container(key="rs-panel-prob"):
+                    panel_label("Class Probability Breakdown")
+                    probs = res["probabilities"]
+                    fig_prob = go.Figure(
+                        data=[
+                            go.Bar(
+                                x=[probs["negative"] * 100, probs["neutral"] * 100, probs["positive"] * 100],
+                                y=["Negative", "Neutral", "Positive"],
+                                orientation="h",
+                                marker_color=[
+                                    SENTIMENT_COLORS["negative"],
+                                    SENTIMENT_COLORS["neutral"],
+                                    SENTIMENT_COLORS["positive"],
+                                ],
+                                text=[
+                                    f"{probs['negative']:.1%}",
+                                    f"{probs['neutral']:.1%}",
+                                    f"{probs['positive']:.1%}",
+                                ],
+                                textposition="auto",
+                                textfont={"color": PALETTE["ink"]},
+                            )
+                        ]
+                    )
+                    fig_prob.update_layout(xaxis={"range": [0, 100], "title": "Probability (%)"})
+                    st.plotly_chart(
+                        style_plotly_fig(fig_prob, height=210, horizontal=True, showlegend=False),
+                        width="stretch",
+                    )
 
                 tc1, tc2 = st.columns(2)
                 with tc1:
-                    st.markdown("**Top Positive Triggers**")
-                    if res["positive_triggers"]:
-                        st.dataframe(
-                            pd.DataFrame(res["positive_triggers"]),
-                            width="stretch",
-                            hide_index=True,
-                        )
-                    else:
-                        st.caption("None detected.")
+                    with st.container(key="rs-panel-trig-pos"):
+                        panel_label("Top Positive Triggers")
+                        if res["positive_triggers"]:
+                            st.dataframe(
+                                pd.DataFrame(res["positive_triggers"]),
+                                width="stretch",
+                                hide_index=True,
+                            )
+                        else:
+                            st.caption("None detected.")
                 with tc2:
-                    st.markdown("**Top Negative Triggers**")
-                    if res["negative_triggers"]:
-                        st.dataframe(
-                            pd.DataFrame(res["negative_triggers"]),
-                            width="stretch",
-                            hide_index=True,
-                        )
-                    else:
-                        st.caption("None detected.")
+                    with st.container(key="rs-panel-trig-neg"):
+                        panel_label("Top Negative Triggers")
+                        if res["negative_triggers"]:
+                            st.dataframe(
+                                pd.DataFrame(res["negative_triggers"]),
+                                width="stretch",
+                                hide_index=True,
+                            )
+                        else:
+                            st.caption("None detected.")
 
 with tab_batch:
     st.subheader("Upload & Score a CSV Batch")
@@ -344,10 +350,35 @@ with tab_batch:
                 st.success(f"Saved Job **#{job_id}** — analyzed **{len(enriched):,}** reviews!")
                 vc = enriched["sentiment_label"].value_counts()
                 s1, s2, s3, s4 = st.columns(4)
-                s1.metric("Positive", f"{int(vc.get('positive', 0)):,}")
-                s2.metric("Neutral", f"{int(vc.get('neutral', 0)):,}")
-                s3.metric("Negative", f"{int(vc.get('negative', 0)):,}")
-                s4.metric("Mismatches", f"{int(enriched['is_mismatch'].sum()):,}")
+                with s1:
+                    render_kpi_card(
+                        "Positive",
+                        f"{int(vc.get('positive', 0)):,}",
+                        icon="👍",
+                        accent_color=SENTIMENT_COLORS["positive"],
+                    )
+                with s2:
+                    render_kpi_card(
+                        "Neutral",
+                        f"{int(vc.get('neutral', 0)):,}",
+                        icon="😐",
+                        accent_color=SENTIMENT_COLORS["neutral"],
+                    )
+                with s3:
+                    render_kpi_card(
+                        "Negative",
+                        f"{int(vc.get('negative', 0)):,}",
+                        icon="👎",
+                        accent_color=SENTIMENT_COLORS["negative"],
+                    )
+                with s4:
+                    render_kpi_card(
+                        "Mismatches",
+                        f"{int(enriched['is_mismatch'].sum()):,}",
+                        icon="⚠️",
+                        accent_color=PALETTE["warn"],
+                        delta_kind="warn",
+                    )
 
                 preview_cols = [
                     "external_product_id",

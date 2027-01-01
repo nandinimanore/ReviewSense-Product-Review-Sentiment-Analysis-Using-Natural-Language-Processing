@@ -27,9 +27,12 @@ from src.ml_service import load_metadata  # noqa: E402
 from src.report_service import generate_executive_pdf  # noqa: E402
 from src.text_cleaning import clean_text  # noqa: E402
 from src.ui_theme import (  # noqa: E402
+    PALETTE,
     SENTIMENT_COLORS,
     inject_theme,
-    page_header,
+    panel_label,
+    render_kpi_card,
+    render_page_header,
     style_plotly_fig,
 )
 
@@ -79,10 +82,11 @@ _WORDCLOUD_COLORMAPS = {
 init_db()
 seed_demo_data()
 
-page_header(
-    "📈",
+render_page_header(
+    "Analytics",
     "Overview Dashboard",
     "Executive sentiment pulse across ratings, trends, mismatches, and product aspects.",
+    badges=["LIVE NLP", "LogReg v1", "0.7583 F1"],
 )
 
 products = list_products()
@@ -127,18 +131,57 @@ avg_rating = float(rated.mean()) if not rated.empty else None
 mismatch_count = int(df["is_mismatch"].sum())
 
 k1, k2, k3, k4, k5, k6 = st.columns(6)
-k1.metric("Total Reviews", f"{total:,}")
-k2.metric("Positive", f"{pos_pct:.1f}%", delta=f"{int(sent_counts.get('positive', 0)):,}")
-k3.metric("Neutral", f"{neu_pct:.1f}%", delta=f"{int(sent_counts.get('neutral', 0)):,}", delta_color="off")
-k4.metric("Negative", f"{neg_pct:.1f}%", delta=f"{int(sent_counts.get('negative', 0)):,}", delta_color="inverse")
-k5.metric("Avg Star Rating", f"{avg_rating:.2f} / 5" if avg_rating is not None else "N/A")
-k6.metric("Mismatch Alerts", f"{mismatch_count:,}", delta=f"{(mismatch_count / total) * 100:.1f}%", delta_color="inverse")
+with k1:
+    render_kpi_card("Total Reviews", f"{total:,}", icon="📝", accent_color=PALETTE["primary"])
+with k2:
+    render_kpi_card(
+        "Positive",
+        f"{pos_pct:.1f}%",
+        delta=f"{int(sent_counts.get('positive', 0)):,}",
+        accent_color=SENTIMENT_COLORS["positive"],
+        icon="👍",
+        delta_kind="positive",
+    )
+with k3:
+    render_kpi_card(
+        "Neutral",
+        f"{neu_pct:.1f}%",
+        delta=f"{int(sent_counts.get('neutral', 0)):,}",
+        accent_color=SENTIMENT_COLORS["neutral"],
+        icon="😐",
+        delta_kind="neutral",
+    )
+with k4:
+    render_kpi_card(
+        "Negative",
+        f"{neg_pct:.1f}%",
+        delta=f"{int(sent_counts.get('negative', 0)):,}",
+        accent_color=SENTIMENT_COLORS["negative"],
+        icon="👎",
+        delta_kind="negative",
+    )
+with k5:
+    render_kpi_card(
+        "Avg Star Rating",
+        f"{avg_rating:.2f} / 5" if avg_rating is not None else "N/A",
+        accent_color=PALETTE["warn"],
+        icon="⭐",
+    )
+with k6:
+    render_kpi_card(
+        "Mismatch Alerts",
+        f"{mismatch_count:,}",
+        delta=f"{(mismatch_count / total) * 100:.1f}%",
+        accent_color=PALETTE["negative"],
+        icon="⚠️",
+        delta_kind="warn",
+    )
 
 st.divider()
 
 chart_left, chart_right = st.columns([1.0, 1.8], gap="large")
-with chart_left.container(border=True):
-    st.subheader("Sentiment Distribution")
+with chart_left.container(key="rs-panel-sentiment-dist"):
+    panel_label("Sentiment Distribution")
     donut_df = pd.DataFrame(
         {
             "Sentiment": ["Positive", "Neutral", "Negative"],
@@ -177,8 +220,8 @@ with chart_left.container(border=True):
     )
     st.plotly_chart(style_plotly_fig(fig_donut, height=360), width="stretch")
 
-with chart_right.container(border=True):
-    st.subheader(f"{granularity} Sentiment Trend")
+with chart_right.container(key="rs-panel-trend"):
+    panel_label(f"{granularity} Sentiment Trend")
     dated = df.dropna(subset=["review_date"]).copy()
     if dated.empty:
         st.info("No timestamps available in this workspace to plot trends.")
@@ -205,8 +248,8 @@ with chart_right.container(border=True):
 
 st.divider()
 
-with st.container(border=True):
-    st.subheader("Aspect-Level Sentiment Breakdown")
+with st.container(key="rs-panel-aspect"):
+    panel_label("Aspect-Level Sentiment Breakdown")
     aspect_df = summarize_aspects(
         zip(df["aspects"].tolist(), df["sentiment_label"].tolist(), strict=True)
     )
@@ -267,7 +310,7 @@ st.caption(
 net_left, net_right = st.columns([1.25, 1.0], gap="large")
 
 nodes_df, edges_df = build_aspect_cooccurrence(df["aspects"].tolist())
-with net_left.container(border=True):
+with net_left.container(key="rs-panel-network"):
     if nodes_df.empty or edges_df.empty:
         st.info("Not enough co-occurring aspects in this workspace to draw a network.")
     else:
@@ -322,7 +365,7 @@ with net_left.container(border=True):
             width="stretch",
         )
 
-with net_right.container(border=True):
+with net_right.container(key="rs-panel-rootcause"):
     root_cause = compute_root_cause(df, recent_days=30, prior_days=30)
     if root_cause.empty:
         # Fall back to a data-driven split so shorter demo ranges still yield insight.
@@ -375,28 +418,30 @@ _wc_segments: dict[str, str | None] = {
     "Negative": "negative",
     "All Reviews": None,
 }
-_wc_tabs = st.tabs(list(_wc_segments.keys()))
-for _tab, (_title, _label) in zip(_wc_tabs, _wc_segments.items(), strict=True):
-    with _tab:
-        _subset = df if _label is None else df[df["sentiment_label"] == _label]
-        _corpus = " ".join(
-            clean_text(b) for b in _subset["body"].tolist() if isinstance(b, str) and b.strip()
-        )
-        if len(_corpus.split()) < 15:
-            st.info("Not enough review text in this segment to render a word cloud.")
-            continue
-        _cloud = WordCloud(
-            width=1000,
-            height=420,
-            background_color="white",
-            colormap=_WORDCLOUD_COLORMAPS["all" if _label is None else _label],
-            max_words=120,
-            stopwords=_WORDCLOUD_STOPWORDS,
-            prefer_horizontal=0.95,
-            collocations=False,
-            random_state=42,
-        ).generate(_corpus)
-        st.image(_cloud.to_array(), width="stretch")
+with st.container(key="rs-panel-wordcloud"):
+    panel_label("Term Frequency by Sentiment")
+    _wc_tabs = st.tabs(list(_wc_segments.keys()))
+    for _tab, (_title, _label) in zip(_wc_tabs, _wc_segments.items(), strict=True):
+        with _tab:
+            _subset = df if _label is None else df[df["sentiment_label"] == _label]
+            _corpus = " ".join(
+                clean_text(b) for b in _subset["body"].tolist() if isinstance(b, str) and b.strip()
+            )
+            if len(_corpus.split()) < 15:
+                st.info("Not enough review text in this segment to render a word cloud.")
+                continue
+            _cloud = WordCloud(
+                width=1000,
+                height=420,
+                background_color="white",
+                colormap=_WORDCLOUD_COLORMAPS["all" if _label is None else _label],
+                max_words=120,
+                stopwords=_WORDCLOUD_STOPWORDS,
+                prefer_horizontal=0.95,
+                collocations=False,
+                random_state=42,
+            ).generate(_corpus)
+            st.image(_cloud.to_array(), width="stretch")
 
 settings = get_settings()
 st.divider()

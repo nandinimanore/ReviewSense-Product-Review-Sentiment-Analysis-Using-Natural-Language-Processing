@@ -17,7 +17,14 @@ if str(ROOT) not in sys.path:
 from src.config import get_settings  # noqa: E402
 from src.db import get_table_counts, init_db, list_audit_logs, seed_demo_data  # noqa: E402
 from src.ml_service import load_metadata  # noqa: E402
-from src.ui_theme import PALETTE, inject_theme, page_header, style_plotly_fig  # noqa: E402
+from src.ui_theme import (  # noqa: E402
+    PALETTE,
+    inject_theme,
+    panel_label,
+    render_kpi_card,
+    render_page_header,
+    style_plotly_fig,
+)
 
 st.set_page_config(page_title="Admin & Model — ReviewSense", page_icon="🛠️", layout="wide")
 inject_theme()
@@ -34,10 +41,17 @@ seed_demo_data()
 settings = get_settings()
 meta = load_metadata()
 
-page_header(
-    "🛠️",
+_meta_algorithm = str((meta or {}).get("algorithm", "LogisticRegression"))
+_meta_f1 = float((meta or {}).get("macro_f1", 0.7583))
+render_page_header(
+    "Model Ops",
     "Admin & Model Telemetry",
     "Model evaluation metrics, benchmark comparison, interactive confusion matrix, database health, and audit log.",
+    badges=[
+        f"{_ALGORITHM_LABELS.get(_meta_algorithm, _meta_algorithm)} v1",
+        f"{_meta_f1:.4f} F1",
+        "Deterministic",
+    ],
 )
 
 if not meta:
@@ -47,21 +61,48 @@ else:
     algorithm = str(meta.get("algorithm", "—"))
     # Compact label so wide names like "LogisticRegression" are not truncated to "LogisticRe...".
     algorithm_short = _ALGORITHM_LABELS.get(algorithm, algorithm)
-    m1.metric("Active Algorithm", algorithm_short, help=f"Full name: {algorithm}")
-    m2.metric("Test Macro F1", f"{float(meta.get('macro_f1', 0)):.4f}")
-    m3.metric("Test Accuracy", f"{float(meta.get('accuracy', 0)):.4f}")
-    m4.metric("Latency / Review", f"{float(meta.get('latency_ms_per_review', 0)):.3f} ms")
-    m5.metric("Artifact Size", f"{float(meta.get('artifact_size_mb', 0)):.2f} MB")
+    with m1:
+        render_kpi_card("Active Algorithm", algorithm_short, icon="🧠", accent_color=PALETTE["primary"])
+    with m2:
+        render_kpi_card(
+            "Test Macro F1",
+            f"{float(meta.get('macro_f1', 0)):.4f}",
+            icon="🎯",
+            accent_color=PALETTE["positive"],
+            delta_kind="positive",
+        )
+    with m3:
+        render_kpi_card(
+            "Test Accuracy",
+            f"{float(meta.get('accuracy', 0)):.4f}",
+            icon="✅",
+            accent_color=PALETTE["indigo"],
+        )
+    with m4:
+        render_kpi_card(
+            "Latency / Review",
+            f"{float(meta.get('latency_ms_per_review', 0)):.3f} ms",
+            icon="⚡",
+            accent_color=PALETTE["warn"],
+        )
+    with m5:
+        render_kpi_card(
+            "Artifact Size",
+            f"{float(meta.get('artifact_size_mb', 0)):.2f} MB",
+            icon="💾",
+            accent_color=PALETTE["slate"],
+        )
 
     st.caption(
-        f"Model Version: `{meta.get('model_version')}` · Trained: `{meta.get('trained_at_utc')}`  \n"
+        f"Active algorithm: `{algorithm}` · Model Version: `{meta.get('model_version')}` · "
+        f"Trained: `{meta.get('trained_at_utc')}`  \n"
         f"**Selection Rationale:** {meta.get('selection_reason', '')}"
     )
 
     st.divider()
     c_cm, c_cls = st.columns([1.05, 1.0], gap="large")
-    with c_cm.container(border=True):
-        st.subheader("Held-Out Test Confusion Matrix")
+    with c_cm.container(key="rs-panel-cm"):
+        panel_label("Held-Out Test Confusion Matrix")
         cm = np.array(meta.get("confusion_matrix", [[0, 0, 0], [0, 0, 0], [0, 0, 0]]))
         labels = [str(x).title() for x in meta.get("label_names", ["negative", "neutral", "positive"])]
         row_sums = np.maximum(cm.sum(axis=1, keepdims=True), 1)
@@ -87,8 +128,8 @@ else:
         )
         st.plotly_chart(style_plotly_fig(fig_cm, height=380, showlegend=False, grid=False), width="stretch")
 
-    with c_cls.container(border=True):
-        st.subheader("Per-Class Precision / Recall / F1")
+    with c_cls.container(key="rs-panel-perclass"):
+        panel_label("Per-Class Precision / Recall / F1")
         per_class = meta.get("per_class", {})
         pc_rows = [
             {
@@ -117,8 +158,9 @@ else:
 
     bench = meta.get("benchmark", [])
     if bench:
-        st.subheader(f"{int(meta.get('cv_folds', 3))}-Fold StratifiedKFold Benchmark Comparison")
-        st.dataframe(pd.DataFrame(bench), width="stretch", hide_index=True)
+        with st.container(key="rs-panel-benchmark"):
+            panel_label(f"{int(meta.get('cv_folds', 3))}-Fold StratifiedKFold Benchmark Comparison")
+            st.dataframe(pd.DataFrame(bench), width="stretch", hide_index=True)
 
     with st.expander("Dataset Splits & Hyperparameters"):
         st.json(
@@ -134,7 +176,10 @@ st.subheader("Database Table Row Counts")
 counts = get_table_counts()
 db_df = pd.DataFrame([{"Table": k, "Rows": v} for k, v in counts.items()])
 col_tbl, col_info = st.columns([1.2, 1.0])
-col_tbl.dataframe(db_df, width="stretch", hide_index=True)
+with col_tbl:
+    with st.container(key="rs-panel-dbcounts"):
+        panel_label("Table Row Counts")
+        st.dataframe(db_df, width="stretch", hide_index=True)
 with col_info:
     st.markdown("**Runtime Environment**")
     st.write(f"- Database backend: `{'SQLite' if settings.is_sqlite else 'PostgreSQL'}`")
@@ -149,4 +194,5 @@ logs_df = list_audit_logs(limit=100)
 if logs_df.empty:
     st.info("No audit events logged yet.")
 else:
-    st.dataframe(logs_df, width="stretch", hide_index=True)
+    with st.container(key="rs-panel-auditlog"):
+        st.dataframe(logs_df, width="stretch", hide_index=True)

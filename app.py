@@ -15,7 +15,14 @@ if str(ROOT) not in sys.path:
 from src.auth import authenticate_user, get_demo_user, is_admin, register_user  # noqa: E402
 from src.config import get_settings  # noqa: E402
 from src.db import create_product, get_table_counts, init_db, list_products, seed_demo_data  # noqa: E402
-from src.ui_theme import badge, hero, inject_theme, sidebar_brand  # noqa: E402
+from src.ui_theme import (  # noqa: E402
+    PALETTE,
+    badge,
+    inject_theme,
+    render_kpi_card,
+    render_page_header,
+    sidebar_brand,
+)
 
 st.set_page_config(
     page_title="ReviewSense — Sentiment Analysis",
@@ -106,10 +113,11 @@ def _render_sidebar() -> None:
 
 
 def _render_auth_gate() -> None:
-    hero(
-        "ReviewSense",
-        "Product Review Sentiment Analysis Using Natural Language Processing — "
-        "calibrated polarity, word-level explainability, aspect mining &amp; mismatch alerts.",
+    render_page_header(
+        "ReviewSense Platform",
+        "Product Review Sentiment Analysis Using NLP",
+        "Calibrated polarity, word-level explainability, aspect mining & mismatch alerts.",
+        badges=["LIVE NLP", "LogReg v1", "0.7583 F1"],
     )
 
     col_left, col_right = st.columns([1.15, 1.0], gap="large")
@@ -117,39 +125,23 @@ def _render_auth_gate() -> None:
         st.subheader("What you can do right now")
         r1c1, r1c2 = st.columns(2)
         with r1c1:
-            st.markdown(
-                """<div class="rs-card">
-                <h4>📈 Overview Dashboard</h4>
-                <p>Track sentiment split, rating averages, weekly/monthly trends, and aspect health.</p>
-                </div>""",
-                unsafe_allow_html=True,
-            )
+            with st.container(key="rs-panel-feat-overview"):
+                st.markdown("#### 📈 Overview Dashboard")
+                st.caption("Track sentiment split, rating averages, weekly/monthly trends, and aspect health.")
         with r1c2:
-            st.markdown(
-                """<div class="rs-card">
-                <h4>🔍 Single &amp; Batch NLP</h4>
-                <p>Analyze individual reviews with highlighted trigger words or upload CSVs up to 25k rows.</p>
-                </div>""",
-                unsafe_allow_html=True,
-            )
+            with st.container(key="rs-panel-feat-nlp"):
+                st.markdown("#### 🔍 Single & Batch NLP")
+                st.caption("Analyze individual reviews with highlighted trigger words or upload CSVs up to 25k rows.")
         st.write("")
         r2c1, r2c2 = st.columns(2)
         with r2c1:
-            st.markdown(
-                """<div class="rs-card">
-                <h4>⚠️ Mismatch Detection</h4>
-                <p>Catch 5-star reviews hiding complaints and 1-star reviews expressing praise automatically.</p>
-                </div>""",
-                unsafe_allow_html=True,
-            )
+            with st.container(key="rs-panel-feat-mismatch"):
+                st.markdown("#### ⚠️ Mismatch Detection")
+                st.caption("Catch 5-star reviews hiding complaints and 1-star reviews expressing praise automatically.")
         with r2c2:
-            st.markdown(
-                """<div class="rs-card">
-                <h4>🛡️ Safe &amp; Explainable</h4>
-                <p>100% local TF-IDF + calibrated linear inference, bcrypt auth, and formula-safe exports.</p>
-                </div>""",
-                unsafe_allow_html=True,
-            )
+            with st.container(key="rs-panel-feat-safe"):
+                st.markdown("#### 🛡️ Safe & Explainable")
+                st.caption("100% local TF-IDF + calibrated linear inference, bcrypt auth, and formula-safe exports.")
 
         st.write("")
         if st.button("🚀 Try Demo Workspace (500 Real Reviews)", type="primary", width="stretch"):
@@ -209,18 +201,24 @@ def _render_home_signed_in() -> None:
     active_id = st.session_state.get("active_product_id")
     active_prod = next((p for p in products if p["id"] == active_id), products[0] if products else None)
 
-    active_name = html.escape(active_prod["name"] if active_prod else "None selected")
-    hero(
+    active_name = active_prod["name"] if active_prod else "None selected"
+    render_page_header(
+        "Command Center",
         f"Welcome back, {user['display_name']}",
-        f"Active workspace: <strong>{active_name}</strong> — explore dashboards, run batch CSV "
-        "sentiment analysis, or inspect model metrics from the sidebar.",
+        f"Active workspace: {active_name} — explore dashboards, run batch CSV sentiment "
+        "analysis, or inspect model metrics from the sidebar.",
+        badges=["LIVE NLP", "LogReg v1", "0.7583 F1"],
     )
 
     m1, m2, m3, m4 = st.columns(4)
-    m1.metric("Workspaces", f"{len(products):,}")
-    m2.metric("Total Stored Reviews", f"{counts.get('reviews', 0):,}")
-    m3.metric("Saved Predictions", f"{counts.get('predictions', 0):,}")
-    m4.metric("Analysis Jobs", f"{counts.get('analysis_jobs', 0):,}")
+    with m1:
+        render_kpi_card("Workspaces", f"{len(products):,}", icon="🗂️", accent_color=PALETTE["primary"])
+    with m2:
+        render_kpi_card("Stored Reviews", f"{counts.get('reviews', 0):,}", icon="📝", accent_color=PALETTE["indigo"])
+    with m3:
+        render_kpi_card("Saved Predictions", f"{counts.get('predictions', 0):,}", icon="🤖", accent_color=PALETTE["positive"])
+    with m4:
+        render_kpi_card("Analysis Jobs", f"{counts.get('analysis_jobs', 0):,}", icon="⚙️", accent_color=PALETTE["warn"])
 
     st.write("")
     st.subheader("Quick Navigation")

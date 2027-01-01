@@ -1,7 +1,7 @@
 [theme]
 base = "light"
 primaryColor = "#2563EB"
-backgroundColor = "#F8FAFC"
+backgroundColor = "#EEF2F7"
 secondaryBackgroundColor = "#FFFFFF"
 textColor = "#0F172A"
 linkColor = "#2563EB"
@@ -10,7 +10,7 @@ dataframeHeaderBackgroundColor = "#F1F5F9"
 showWidgetBorder = true
 baseRadius = "0.8rem"
 buttonRadius = "0.65rem"
-font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
 
 [server]
 maxUploadSize = 50

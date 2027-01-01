@@ -17,7 +17,14 @@ from src.data_service import to_safe_csv_bytes  # noqa: E402
 from src.db import init_db, list_products, query_reviews_df, seed_demo_data  # noqa: E402
 from src.integrity_service import score_integrity, summarize_integrity  # noqa: E402
 from src.ml_service import render_highlighted_review_html  # noqa: E402
-from src.ui_theme import SENTIMENT_BADGES, inject_theme, page_header  # noqa: E402
+from src.ui_theme import (  # noqa: E402
+    PALETTE,
+    SENTIMENT_BADGES,
+    inject_theme,
+    panel_label,
+    render_kpi_card,
+    render_page_header,
+)
 
 st.set_page_config(page_title="Review Explorer — ReviewSense", page_icon="🔎", layout="wide")
 inject_theme()
@@ -25,10 +32,11 @@ inject_theme()
 init_db()
 seed_demo_data()
 
-page_header(
-    "🔎",
+render_page_header(
+    "Data Explorer",
     "Review Explorer",
     "Search, slice by sentiment/rating/mismatch, inspect highlighted trigger words, and export safe CSVs.",
+    badges=["Integrity Screening", "CSV Export", "Explainable"],
 )
 
 products = list_products()
@@ -73,10 +81,31 @@ if suspicious_only and not df.empty:
 if not df.empty:
     integrity = summarize_integrity(df)
     s1, s2, s3, s4 = st.columns(4)
-    s1.metric("Screened Reviews", f"{integrity['total']:,}")
-    s2.metric("Suspicious", f"{integrity['suspicious']:,}", delta_color="inverse")
-    s3.metric("Duplicate Signals", f"{integrity['duplicates']:,}", delta_color="inverse")
-    s4.metric("Burst / Bot Signals", f"{integrity['bursts'] + integrity['over_confident']:,}", delta_color="inverse")
+    with s1:
+        render_kpi_card("Screened Reviews", f"{integrity['total']:,}", icon="🔎", accent_color=PALETTE["primary"])
+    with s2:
+        render_kpi_card(
+            "Suspicious",
+            f"{integrity['suspicious']:,}",
+            icon="🚩",
+            accent_color=PALETTE["negative"],
+            delta_kind="negative",
+        )
+    with s3:
+        render_kpi_card(
+            "Duplicate Signals",
+            f"{integrity['duplicates']:,}",
+            icon="🧬",
+            accent_color=PALETTE["warn"],
+            delta_kind="warn",
+        )
+    with s4:
+        render_kpi_card(
+            "Burst / Bot Signals",
+            f"{integrity['bursts'] + integrity['over_confident']:,}",
+            icon="🤖",
+            accent_color=PALETTE["indigo"],
+        )
     st.caption(
         "Integrity screening flags exact/near-duplicate text, over-confident predictions, reviewer "
         "bursts, same-day review bursts, and extreme ratings with very short text."
@@ -137,25 +166,27 @@ display_cols = [
     "aspects_text",
     "summary",
 ]
-st.dataframe(
-    page_df[display_cols].rename(
-        columns={
-            "review_id": "ID",
-            "external_product_id": "Product",
-            "star_rating": "Stars",
-            "sentiment_label": "Sentiment",
-            "confidence": "Confidence",
-            "is_mismatch": "Mismatch",
-            "is_suspicious": "Suspicious",
-            "fake_score": "Fake Score",
-            "fake_reason": "Integrity Signals",
-            "aspects_text": "Aspects",
-            "summary": "Summary",
-        }
-    ),
-    width="stretch",
-    hide_index=True,
-)
+with st.container(key="rs-panel-explorer-table"):
+    panel_label("Filtered Reviews")
+    st.dataframe(
+        page_df[display_cols].rename(
+            columns={
+                "review_id": "ID",
+                "external_product_id": "Product",
+                "star_rating": "Stars",
+                "sentiment_label": "Sentiment",
+                "confidence": "Confidence",
+                "is_mismatch": "Mismatch",
+                "is_suspicious": "Suspicious",
+                "fake_score": "Fake Score",
+                "fake_reason": "Integrity Signals",
+                "aspects_text": "Aspects",
+                "summary": "Summary",
+            }
+        ),
+        width="stretch",
+        hide_index=True,
+    )
 
 st.divider()
 st.subheader(f"Detailed Review Cards (Page {int(page_num)} / {total_pages})")
