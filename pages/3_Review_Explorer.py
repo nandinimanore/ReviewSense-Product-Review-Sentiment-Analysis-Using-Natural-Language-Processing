@@ -213,14 +213,18 @@ for _, row in page_df.iterrows():
         neg_tr = triggers.get("negative", []) or []
         safe_body_html = render_highlighted_review_html(row["body"], pos_tr, neg_tr)
 
-        meta_html = (
+        # Single self-contained block: the wrapper <div> opens and closes inside
+        # this one st.markdown call, so nothing leaks into later DOM nodes.
+        st.markdown(
+            f"<div>"
             f"<span style='background:{bg};color:{fg};padding:2px 8px;border-radius:999px;"
             f"font-size:0.78rem;font-weight:700;'>{label.upper()}</span> &nbsp; "
             f"<strong>Product:</strong> {html.escape(str(row['external_product_id'] or '—'))} &nbsp;·&nbsp; "
             f"<strong>Reviewer:</strong> {html.escape(str(row['reviewer_name']))} &nbsp;·&nbsp; "
             f"<strong>Rating:</strong> {stars_txt}"
+            f"</div>",
+            unsafe_allow_html=True,
         )
-        st.markdown(meta_html, unsafe_allow_html=True)
         if row["is_mismatch"] and row["mismatch_reason"]:
             st.warning(row["mismatch_reason"])
         if row["is_suspicious"]:

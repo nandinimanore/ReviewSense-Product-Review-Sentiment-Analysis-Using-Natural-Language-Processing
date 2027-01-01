@@ -11,8 +11,10 @@ chart visually identical.
 from __future__ import annotations
 
 import html
+import io
 
 import streamlit as st
+from wordcloud import WordCloud
 
 # --- Brand palette (single source of truth for UI + charts) ----------------
 PALETTE = {
@@ -125,7 +127,11 @@ div[data-testid="stMetricDelta"] {
 }
 
 /* --- Elevated panel cards (targeted via st.container key=) -------------- */
-div[data-testid="stVerticalBlock"][class*="st-key-rs-panel-"] {
+/* Elevated panels: `st.container(key="rs-panel-…")`. Streamlit 1.58 applies a
+   `st-key-<key>` class to the `stVerticalBlock` node it already renders, while
+   other versions expose a dedicated border-wrapper testid, so both are matched. */
+div[data-testid="stVerticalBlock"][class*="st-key-rs-panel-"],
+div[data-testid="stVerticalBlockBorderWrapper"][class*="st-key-rs-panel-"] {
     background: #FFFFFF;
     border: 1px solid #E2E8F0;
     border-radius: 18px;
@@ -133,7 +139,8 @@ div[data-testid="stVerticalBlock"][class*="st-key-rs-panel-"] {
     box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
     transition: box-shadow 0.18s ease, border-color 0.18s ease;
 }
-div[data-testid="stVerticalBlock"][class*="st-key-rs-panel-"]:hover {
+div[data-testid="stVerticalBlock"][class*="st-key-rs-panel-"]:hover,
+div[data-testid="stVerticalBlockBorderWrapper"][class*="st-key-rs-panel-"]:hover {
     border-color: #CBD5E1;
     box-shadow: 0 18px 38px -22px rgba(15, 23, 42, 0.40);
 }
@@ -481,6 +488,44 @@ def sidebar_brand(title: str, subtitle: str) -> None:
 def badge(label: str, kind: str = "info") -> str:
     """Return a crisp pill badge as an HTML string (``kind`` = positive/neutral/negative/warn/info)."""
     return f'<span class="rs-badge rs-badge--{kind}">{html.escape(label)}</span>'
+
+
+def wordcloud_png_bytes(
+    corpus: str,
+    *,
+    colormap: str,
+    stopwords: frozenset[str] | set[str] | None = None,
+    width: int = 1000,
+    height: int = 420,
+    max_words: int = 120,
+) -> bytes:
+    """Render ``corpus`` into an in-memory PNG and return the raw bytes.
+
+    The image is drawn with :meth:`WordCloud.to_image` and encoded by Pillow
+    straight into an :class:`io.BytesIO` buffer, so :func:`streamlit.image`
+    always receives fresh, self-contained PNG bytes — never a numpy array, a
+    stale file path or an already-closed buffer. ``ValueError`` is raised when
+    the payload is empty or does not carry the PNG signature.
+    """
+    cloud = WordCloud(
+        width=width,
+        height=height,
+        background_color="white",
+        colormap=colormap,
+        max_words=max_words,
+        stopwords=stopwords or frozenset(),
+        prefer_horizontal=0.95,
+        collocations=False,
+        random_state=42,
+    ).generate(corpus)
+
+    buffer = io.BytesIO()
+    cloud.to_image().save(buffer, format="PNG")
+    buffer.seek(0)
+    png_bytes = buffer.getvalue()
+    if not png_bytes or not png_bytes.startswith(b"\x89PNG"):
+        raise ValueError("Word cloud PNG encoding failed: missing PNG signature.")
+    return png_bytes
 
 
 def style_plotly_fig(

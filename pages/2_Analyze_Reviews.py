@@ -174,7 +174,9 @@ with tab_single:
                 st.write("")
                 st.markdown("**Detected Aspects:**")
                 if aspects:
-                    tags_html = " ".join(
+                    # Wrapper div and pills are emitted in ONE st.markdown call so
+                    # no <div> ever stays open across Streamlit DOM nodes.
+                    _pills = " ".join(
                         f"<span style='display:inline-block;background:{PALETTE['primary_soft']};"
                         f"color:{PALETTE['primary_dark']};border:1px solid #BFDBFE;"
                         f"padding:0.2rem 0.65rem;border-radius:999px;"
@@ -182,7 +184,7 @@ with tab_single:
                         f"{html.escape(a.title())}</span>"
                         for a in aspects
                     )
-                    st.markdown(tags_html, unsafe_allow_html=True)
+                    st.markdown(f"<div>{_pills}</div>", unsafe_allow_html=True)
                 else:
                     st.caption("No specific product/food aspects matched.")
 

@@ -9,7 +9,6 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
-from wordcloud import WordCloud
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -34,6 +33,7 @@ from src.ui_theme import (  # noqa: E402
     render_kpi_card,
     render_page_header,
     style_plotly_fig,
+    wordcloud_png_bytes,
 )
 
 st.set_page_config(page_title="Overview Dashboard — ReviewSense", page_icon="📈", layout="wide")
@@ -430,18 +430,18 @@ with st.container(key="rs-panel-wordcloud"):
             if len(_corpus.split()) < 15:
                 st.info("Not enough review text in this segment to render a word cloud.")
                 continue
-            _cloud = WordCloud(
-                width=1000,
-                height=420,
-                background_color="white",
-                colormap=_WORDCLOUD_COLORMAPS["all" if _label is None else _label],
-                max_words=120,
-                stopwords=_WORDCLOUD_STOPWORDS,
-                prefer_horizontal=0.95,
-                collocations=False,
-                random_state=42,
-            ).generate(_corpus)
-            st.image(_cloud.to_array(), width="stretch")
+            # Rendered into a fresh in-memory PNG buffer: never a numpy array,
+            # a stale path or a closed buffer, so the image always displays.
+            try:
+                _png_bytes = wordcloud_png_bytes(
+                    _corpus,
+                    colormap=_WORDCLOUD_COLORMAPS["all" if _label is None else _label],
+                    stopwords=_WORDCLOUD_STOPWORDS,
+                )
+            except (ValueError, OSError) as exc:
+                st.warning(f"Word cloud for this segment is unavailable: {exc}")
+                continue
+            st.image(_png_bytes, width="stretch")
 
 settings = get_settings()
 st.divider()
