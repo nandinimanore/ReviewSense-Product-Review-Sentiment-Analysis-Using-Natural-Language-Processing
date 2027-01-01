@@ -24,8 +24,10 @@ from src.insight_service import (  # noqa: E402
     compute_root_cause,
 )
 from src.text_cleaning import clean_text  # noqa: E402
+from src.ui_theme import inject_theme  # noqa: E402
 
 st.set_page_config(page_title="Overview Dashboard — ReviewSense", page_icon="📈", layout="wide")
+inject_theme()
 
 SENTIMENT_COLORS = {
     "positive": "#10B981",
@@ -382,9 +384,13 @@ for _tab, (_title, _label) in zip(_wc_tabs, _wc_segments.items(), strict=True):
 settings = get_settings()
 st.divider()
 st.subheader("Executive Snapshot")
+# "Top complaint" = highest negative-share aspect (min 5 mentions so a single
+# unlucky review cannot crown an aspect as the worst offender).
+_eligible_complaints = aspect_df[aspect_df["total"] >= 5]
+_ranked_complaints = _eligible_complaints if not _eligible_complaints.empty else aspect_df
 top_complaint = (
-    aspect_df.sort_values(["negative", "negative_pct"], ascending=False).iloc[0]["aspect"]
-    if not aspect_df.empty
+    _ranked_complaints.sort_values(["negative_pct", "negative"], ascending=False).iloc[0]["aspect"]
+    if not _ranked_complaints.empty
     else "N/A"
 )
 top_strength = (

@@ -17,8 +17,17 @@ if str(ROOT) not in sys.path:
 from src.config import get_settings  # noqa: E402
 from src.db import get_table_counts, init_db, list_audit_logs, seed_demo_data  # noqa: E402
 from src.ml_service import load_metadata  # noqa: E402
+from src.ui_theme import inject_theme  # noqa: E402
 
 st.set_page_config(page_title="Admin & Model — ReviewSense", page_icon="🛠️", layout="wide")
+inject_theme()
+
+# Short display names for the KPI card (full name shown as a tooltip).
+_ALGORITHM_LABELS = {
+    "LogisticRegression": "LogReg",
+    "MultinomialNB": "NaiveBayes",
+    "CalibratedLinearSVC": "LinearSVC",
+}
 
 init_db()
 seed_demo_data()
@@ -32,7 +41,10 @@ if not meta:
     st.warning("No model metadata found at `models/model_metadata.json`. Run `scripts/train.py` first.")
 else:
     m1, m2, m3, m4, m5 = st.columns(5)
-    m1.metric("Active Algorithm", str(meta.get("algorithm", "—")))
+    algorithm = str(meta.get("algorithm", "—"))
+    # Compact label so wide names like "LogisticRegression" are not truncated to "LogisticRe...".
+    algorithm_short = _ALGORITHM_LABELS.get(algorithm, algorithm)
+    m1.metric("Active Algorithm", algorithm_short, help=f"Full name: {algorithm}")
     m2.metric("Test Macro F1", f"{float(meta.get('macro_f1', 0)):.4f}")
     m3.metric("Test Accuracy", f"{float(meta.get('accuracy', 0)):.4f}")
     m4.metric("Latency / Review", f"{float(meta.get('latency_ms_per_review', 0)):.3f} ms")

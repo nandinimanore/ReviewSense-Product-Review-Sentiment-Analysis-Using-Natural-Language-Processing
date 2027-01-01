@@ -92,3 +92,23 @@
 - **Functional verification on real demo data (500 reviews):** root-cause computes rows (all "Stable" — correct for demo data), network = 9 nodes / 36 edges, integrity = `{total: 500, suspicious: 2, duplicates: 0, over_confident: 2, bursts: 0}`, sarcasm correctly flags the test review at 100% with 3 signals, `attrs` serializable = True.
 - **Docs updated:** `README.md` (Key Features + structure), `.agent/PROGRESS.md` (this checkpoint).
 - **Next Execution Step:** Features complete. Optional/user-gated: commit + push to GitHub, or deploy on Streamlit Community Cloud (requires user credentials; never performed autonomously).
+
+## Resumption Checkpoint 5 — FastAPI REST API + UI Theme Polish
+- **Trigger:** User requested a FastAPI REST layer over the existing services, an optional API client with graceful local fallback, a cohesive dashboard UI theme, targeted UI fixes, API tests, and README API docs.
+- **New `api/` package (FastAPI + Pydantic v2 + CORS):**
+  - `api/main.py` wraps the EXISTING `src/` services (no logic duplication): `/health` (service status + active model version/algorithm), `POST /api/v1/predict` (sentiment + probabilities + highlighted trigger HTML + aspects + sarcasm + optional star-rating mismatch), `POST /api/v1/predict/batch` (up to `MAX_BATCH_SIZE = 500`, `413` when exceeded), `POST /api/v1/integrity/check` (fake_score & integrity flags), `GET /api/v1/analytics/{product_id}` (KPIs, aspect breakdown, aspect network, drivers of change; `404` when empty), `GET /api/v1/model/metrics` (contents of `models/model_metadata.json`; `404` when absent).
+  - `CORSMiddleware(allow_origins=["*"])`, `lifespan` context manager runs `init_db()`, auto Swagger UI at `/docs`, OpenAPI at `/openapi.json`.
+- **New `src/api_client.py`:** `predict_review(...)` routes to FastAPI when `API_BASE_URL` is set and `/health` is reachable (`lru_cache`d 1.5 s probe); on ANY failure it seamlessly falls back to local `src.ml_service.predict_review`, so Streamlit Community Cloud (no `API_BASE_URL`) never breaks. httpx import is optional/defensive.
+- **New `src/ui_theme.py`:** shared `THEME_CSS` + `inject_theme()`/`get_css()` (polished KPI metric cards, rounded containers/expanders/forms, subtle borders, crisp badges, sidebar branding) plus `hero()` and `badge()` helpers (both `html.escape()`-safe). Imported into `app.py` and all 4 pages.
+- **Targeted UI fixes (features/logic preserved):**
+  1. `pages/4_Admin_and_Model.py` — algorithm KPI now renders a short label via `_ALGORITHM_LABELS` (`LogisticRegression → LogReg`, `MultinomialNB → NaiveBayes`, `CalibratedLinearSVC → LinearSVC`) with the full name in the tooltip, fixing the "LogisticRe…" truncation.
+  2. `pages/1_Overview_Dashboard.py` — Executive Snapshot "Top complaint aspect" now selected by **highest negative % rate** (min 5 mentions), not raw negative count.
+  3. `app.py` — Admin credentials removed from the public login caption (only the Demo user credentials remain).
+  4. `pages/2_Analyze_Reviews.py` — single-review path now calls `predict_review` from `src.api_client` (with automatic local fallback).
+  5. Replaced inline `CUSTOM_CSS` in `app.py` with the shared `inject_theme()`.
+- **`requirements.txt`:** added `fastapi>=0.115.0,<1.0.0`, `uvicorn[standard]>=0.30.0,<1.0.0`, `httpx>=0.27.0,<1.0.0`; kept `streamlit>=1.51.0,<2.0.0`.
+- **New tests:** `tests/test_api.py` (8 tests via `fastapi.testclient.TestClient`) covering `/health`, `/api/v1/predict` (happy path + sarcasm + rating mismatch), `/api/v1/predict/batch` (+ oversized `422`), `/api/v1/integrity/check`, `/api/v1/model/metrics`.
+- **Functional verification:** `uvicorn api.main:app --port 8000` starts cleanly; `/health` → `{status: ok, model_version: sentiment_logreg_v1, algorithm: LogisticRegression, database: sqlite}`; `/docs` → 200; `/openapi.json` lists all 6 endpoints; `/api/v1/analytics/1` → 200 with real demo data (500 reviews, 9 aspects, 9 nodes, 36 edges, 8 drivers, 3 mismatches).
+- **Post-Change Gates (all green):** `pytest` **56/56 passed** (48 prior + 8 API), `ruff check .` **All checks passed!**, `py_compile` **exit 0**, headless Streamlit `AppTest` **5/5 pages, 0 exceptions**.
+- **Docs updated:** `README.md` (new REST API section with endpoint table, Swagger `/docs` screenshot guide, and a Python `httpx` example), `.agent/PROGRESS.md` (this checkpoint).
+- **Next Execution Step:** API + UI polish complete. Optional/user-gated: commit + push to GitHub, or deploy on Streamlit Community Cloud (requires user credentials; never performed autonomously).

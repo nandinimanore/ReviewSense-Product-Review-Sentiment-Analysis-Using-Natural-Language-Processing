@@ -29,10 +29,13 @@ from src.db import (  # noqa: E402
     save_analysis_batch,
     seed_demo_data,
 )
-from src.ml_service import predict_review, render_highlighted_review_html  # noqa: E402
+from src.api_client import predict_review  # noqa: E402
+from src.ml_service import render_highlighted_review_html  # noqa: E402
 from src.sarcasm_service import detect_sarcasm  # noqa: E402
+from src.ui_theme import inject_theme  # noqa: E402
 
 st.set_page_config(page_title="Analyze Reviews — ReviewSense", page_icon="🔍", layout="wide")
+inject_theme()
 
 init_db()
 seed_demo_data()

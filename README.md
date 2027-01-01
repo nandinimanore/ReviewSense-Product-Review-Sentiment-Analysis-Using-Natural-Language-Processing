@@ -14,6 +14,7 @@
 - **🙃 Sarcasm & Tricky-Review Detector:** Flags ironic reviews where praise wraps a negative event ("*Great machine… broke on day one*"), laughter emoji, gratitude-plus-complaint, quoted praise, and trailing-ellipsis hedging — surfaced with plain-language signals on the Analyze page.
 - **🧭 Sentiment Root-Cause & Aspect Network:** A Plotly co-occurrence graph linking the 9 product aspects, plus a **two-proportion z-test** "Drivers of Change" table that statistically separates **worsening vs improving** aspects between a prior and recent window.
 - **Batch CSV Upload & Persistence:** Auto-maps column aliases (`Text`/`body`/`review`, `Summary`/`title`, `Score`/`rating`, `Time`/`date`, `ProductId`), validates `<= 50 MB` / `<= 25,000 rows`, saves to SQLite (`data/reviewsense.db`) or PostgreSQL (`DATABASE_URL`), and exports formula-injection-safe CSVs.
+- **Optional REST API (FastAPI):** The same NLP pipeline is exposed over HTTP with auto-generated Swagger docs at `/docs`. The Streamlit app calls it automatically when `API_BASE_URL` is set, and silently falls back to in-process inference otherwise.
 - **Auth & Demo Workspace:** `bcrypt`-hashed login/signup plus one-click **Try Demo Workspace** preloaded with **500 real analyzed Amazon Fine Food Reviews**.
 - **Zero Mandatory API Keys:** 100% local core operation. Optional env-gated hooks for `GEMINI_API_KEY` and `HF_TOKEN`.
 
@@ -39,6 +40,58 @@ python scripts/generate_synthetic_reviews.py   # Writes data/sample/synthetic_re
 python scripts/preprocess.py                   # Cleans Reviews.csv, deduplicates, builds 70/15/15 splits
 python scripts/train.py                        # Benchmarks NB / LogReg / LinearSVC & saves winning .joblib
 ```
+
+## REST API (FastAPI, Optional)
+
+The identical pipeline runs as a standalone HTTP service, reusing the same `src/` service functions — no logic is duplicated.
+
+```powershell
+uvicorn api.main:app --port 8000 --reload
+```
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `GET` | `/health` | Service status + active model version |
+| `POST` | `/api/v1/predict` | Single review: sentiment, probabilities, highlighted triggers, aspects, sarcasm, optional star-rating mismatch |
+| `POST` | `/api/v1/predict/batch` | Analyze up to **500** reviews in one JSON request |
+| `POST` | `/api/v1/integrity/check` | `fake_score` + integrity flags per review |
+| `GET` | `/api/v1/analytics/{product_id}` | KPIs, aspect breakdown, co-occurrence network, drivers of change |
+| `GET` | `/api/v1/model/metrics` | Contents of `models/model_metadata.json` |
+
+### Interactive Swagger docs
+
+Open **http://localhost:8000/docs** for the built-in Swagger UI (auto-generated from the Pydantic v2 schemas).
+
+1. Expand `POST /api/v1/predict` → **Try it out**.
+2. Paste a body, e.g. a sarcastic 5-star review:
+
+```json
+{
+  "text": "Oh great, another \"premium\" product. It broke on day one. Brilliant quality 👎",
+  "summary": "Thanks for nothing!",
+  "star_rating": 5
+}
+```
+
+3. Click **Execute** — the response includes `label`, `probabilities`, `positive_triggers`, `negative_triggers`, `highlighted_html`, `aspects`, `sarcasm`, and `mismatch`.
+4. Screenshot tip: capture the `/docs` page with the expanded endpoint to document the API in your report.
+
+### Example: single prediction
+
+```python
+import httpx
+
+resp = httpx.post(
+    "http://localhost:8000/api/v1/predict",
+    json={"text": "Delicious and fresh, great value!", "star_rating": 5},
+    timeout=10,
+)
+print(resp.json())
+```
+
+### Streamlit ↔ API integration
+
+Set `API_BASE_URL` (e.g. `http://localhost:8000`) and the Streamlit app routes single-review inference through FastAPI via `src/api_client.py`. When the variable is unset — or the service is unreachable — every call transparently falls back to local, in-process inference, so the Streamlit Community Cloud deployment never breaks.
 
 ## Quality Checks
 

@@ -15,6 +15,7 @@ if str(ROOT) not in sys.path:
 from src.auth import authenticate_user, get_demo_user, is_admin, register_user  # noqa: E402
 from src.config import get_settings  # noqa: E402
 from src.db import create_product, get_table_counts, init_db, list_products, seed_demo_data  # noqa: E402
+from src.ui_theme import badge, hero, inject_theme  # noqa: E402
 
 st.set_page_config(
     page_title="ReviewSense — Sentiment Analysis",
@@ -22,41 +23,6 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="expanded",
 )
-
-CUSTOM_CSS = """
-<style>
-.rs-hero {
-    background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 60%, #2563EB 100%);
-    color: #F8FAFC;
-    padding: 2rem 2.2rem;
-    border-radius: 16px;
-    margin-bottom: 1.5rem;
-    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.14);
-}
-.rs-hero h1 { color: #FFFFFF; margin: 0 0 0.4rem 0; font-size: 2.15rem; font-weight: 800; }
-.rs-hero p { color: #DBEAFE; margin: 0; font-size: 1.05rem; }
-.rs-card {
-    background: #FFFFFF;
-    border: 1px solid #E2E8F0;
-    border-radius: 12px;
-    padding: 1.2rem 1.3rem;
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
-    height: 100%;
-}
-.rs-card h4 { margin: 0 0 0.35rem 0; color: #0F172A; font-size: 1rem; }
-.rs-card p { margin: 0; color: #475569; font-size: 0.9rem; line-height: 1.45; }
-.rs-badge {
-    display: inline-block;
-    padding: 0.15rem 0.6rem;
-    border-radius: 999px;
-    font-size: 0.78rem;
-    font-weight: 600;
-    background: #EFF6FF;
-    color: #1D4ED8;
-    border: 1px solid #BFDBFE;
-}
-</style>
-"""
 
 
 @st.cache_resource(show_spinner="Initializing ReviewSense workspace database...")
@@ -84,8 +50,7 @@ def _render_sidebar() -> None:
         if user:
             role_label = "Admin" if is_admin(user) else "Analyst"
             st.markdown(
-                f"**{html.escape(user['display_name'])}**  \n"
-                f"<span class='rs-badge'>{role_label}</span>",
+                f"**{html.escape(user['display_name'])}**  \n{badge(role_label)}",
                 unsafe_allow_html=True,
             )
             st.caption(user["email"])
@@ -142,15 +107,10 @@ def _render_sidebar() -> None:
 
 
 def _render_auth_gate() -> None:
-    st.markdown(
-        """
-        <div class="rs-hero">
-            <h1>ReviewSense</h1>
-            <p>Product Review Sentiment Analysis Using Natural Language Processing —
-            calibrated polarity, word-level explainability, aspect mining &amp; mismatch alerts.</p>
-        </div>
-        """,
-        unsafe_allow_html=True,
+    hero(
+        "ReviewSense",
+        "Product Review Sentiment Analysis Using Natural Language Processing — "
+        "calibrated polarity, word-level explainability, aspect mining &amp; mismatch alerts.",
     )
 
     col_left, col_right = st.columns([1.15, 1.0], gap="large")
@@ -221,10 +181,7 @@ def _render_auth_gate() -> None:
                         st.rerun()
                     else:
                         st.error("Invalid email or password.")
-            st.caption(
-                "Demo credentials: `demo@reviewsense.local` / `DemoPass123!`  \n"
-                "Admin credentials: `admin@reviewsense.local` / `AdminPass123!`"
-            )
+            st.caption("Demo credentials: `demo@reviewsense.local` / `DemoPass123!`")
 
         with tab_signup:
             with st.form("signup_form"):
@@ -253,15 +210,11 @@ def _render_home_signed_in() -> None:
     active_id = st.session_state.get("active_product_id")
     active_prod = next((p for p in products if p["id"] == active_id), products[0] if products else None)
 
-    st.markdown(
-        f"""
-        <div class="rs-hero">
-            <h1>Welcome back, {html.escape(user['display_name'])}</h1>
-            <p>Active workspace: <strong>{html.escape(active_prod['name'] if active_prod else 'None selected')}</strong>
-            — explore dashboards, run batch CSV sentiment analysis, or inspect model metrics from the sidebar.</p>
-        </div>
-        """,
-        unsafe_allow_html=True,
+    active_name = html.escape(active_prod["name"] if active_prod else "None selected")
+    hero(
+        f"Welcome back, {user['display_name']}",
+        f"Active workspace: <strong>{active_name}</strong> — explore dashboards, run batch CSV "
+        "sentiment analysis, or inspect model metrics from the sidebar.",
     )
 
     m1, m2, m3, m4 = st.columns(4)
@@ -308,7 +261,7 @@ def _render_home_signed_in() -> None:
 
 
 def main() -> None:
-    st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
+    inject_theme()
     _bootstrap_database()
     _ensure_session_defaults()
     _render_sidebar()
