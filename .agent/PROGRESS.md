@@ -66,3 +66,29 @@
 - **Bug found & fixed during implementation:** Initial colormap `"Viridis"` raised `ValueError: 'Viridis' is not a valid value for name` on the "All Reviews" tab (matplotlib colormap names are case-sensitive → must be lowercase `"viridis"`). Caught by `AppTest`, corrected, re-verified.
 - **Post-Feature Gates (re-run):** `pytest` **28/28 passed**, `ruff check .` **All checks passed**, `AppTest` **5/5 pages, 0 exceptions** (Dashboard renders **4 word-cloud images** + **4 tabs**, zero deprecation warnings). Live server `http://localhost:8501` healthy (`/_stcore/health` → `200 ok`).
 - **Next Execution Step:** Feature is complete and uncommitted. Optional/user-gated: commit + push, or deploy on Streamlit Community Cloud (requires user credentials).
+
+## Resumption Checkpoint 4 — Three Differentiator Features (Integrity, Sarcasm, Root-Cause Network)
+- **Trigger:** User asked what could make the project unique vs. comparable student projects, then selected three features to build: **#1 Fake/Spam Detector**, **#3 Root-Cause + Aspect Co-occurrence Graph**, **#2 Sarcasm Detector**.
+- **#1 Review Integrity / Fake-Spam Detector — new `src/integrity_service.py`:**
+  - Detects exact duplicates, **near-duplicates (MinHash + LSH banding:** word 3-shingles, Mersenne prime `2^31-1`, 24 permutations, 8 bands, Jaccard ≥ 0.80 confirmation), over-confident predictions (≥ 0.995), reviewer bursts (≥ 6), single-day review floods (≥ 10), and extreme-rating short text (≤ 15 chars).
+  - Adds columns `duplicate_count`, `fake_score` (0–100, weighted), `fake_flags`, `fake_reason`, `is_suspicious`. Any single conclusive signal (`STRONG_FLAGS` = exact/near duplicate, over-confident) forces `is_suspicious=True`; otherwise the weighted sum ≥ `SUSPICIOUS_THRESHOLD` (50). Near-dup stage capped at `max_near_dup_docs=4000` for latency.
+  - Integrated into `pages/3_Review_Explorer.py`: new **Suspicious Only** toggle, 4 integrity metrics (Screened / Suspicious / Duplicate Signals / Burst-Bot Signals), integrity columns in the table + CSV export, and a per-review flag warning in the expanded card.
+- **#2 Sarcasm & Tricky-Review Detector — new `src/sarcasm_service.py`:**
+  - `detect_sarcasm(text, summary)` / `detect_sarcasm_batch(...)` returning `is_sarcastic`, `score` (0–1), `signals`, `note` (`SARCASM_THRESHOLD = 0.5`).
+  - 7 signals: explicit idioms, praise + negative event, praise + negative emoji, laughter emoji, gratitude + complaint, quoted praise, trailing ellipsis.
+  - Integrated into `pages/2_Analyze_Reviews.py`: new **🙃 Sarcastic** example button (5-column row) and a sarcasm warning callout.
+- **#3 Sentiment Root-Cause & Aspect Network — new `src/insight_service.py`:**
+  - `build_aspect_cooccurrence()` (nodes/edges, alphabetically-canonical edge keys), `compute_network_layout()` (deterministic circular layout), `compute_root_cause()` using a **two-proportion z-test** via `math.erfc` (no SciPy), and `two_proportion_z_test()`.
+  - Root-cause columns: `aspect, prior_total, recent_total, prior_neg_rate, recent_neg_rate, delta_pp, p_value, significant, verdict` (Worsening / Improving / Stable).
+  - Integrated into `pages/1_Overview_Dashboard.py` as **"🧭 Sentiment Root-Cause & Aspect Network"**: Plotly co-occurrence graph (nodes sized by mentions) + "Drivers of Change" table, with a data-driven fallback window split when the 30/30-day windows yield no rows.
+  - `result.attrs["reference_date"]` stored as a **string** to avoid the pandas `attrs` JSON-serialization `UserWarning`.
+- **New tests:** `tests/test_integrity_service.py` (7), `tests/test_sarcasm_service.py` (7), `tests/test_insight_service.py` (6) — **+20** tests.
+- **Bugs found & fixed during implementation:**
+  1. Single strong signals scored below the sum threshold — raised `WEIGHT_EXACT_DUPLICATE` 40 → 50 and added `STRONG_FLAGS` so any conclusive signal forces suspicion.
+  2. Co-occurrence edge-key ordering — edges canonicalize the pair alphabetically (`"Flavor|Taste"`), test corrected accordingly.
+  3. Ruff `F841` unused `lowered` in `sarcasm_service.py` — removed.
+  4. Pandas `attrs` `Timestamp` serialization warning — stored `reference_date` as string.
+- **Post-Feature Gates (re-run, all green):** `pytest` **48/48 passed (24.02s)**, `ruff check .` **All checks passed!**, `py_compile` **exit 0**, headless Streamlit `AppTest` **5/5 pages, 0 exceptions** (DeprecationWarning promoted to error).
+- **Functional verification on real demo data (500 reviews):** root-cause computes rows (all "Stable" — correct for demo data), network = 9 nodes / 36 edges, integrity = `{total: 500, suspicious: 2, duplicates: 0, over_confident: 2, bursts: 0}`, sarcasm correctly flags the test review at 100% with 3 signals, `attrs` serializable = True.
+- **Docs updated:** `README.md` (Key Features + structure), `.agent/PROGRESS.md` (this checkpoint).
+- **Next Execution Step:** Features complete. Optional/user-gated: commit + push to GitHub, or deploy on Streamlit Community Cloud (requires user credentials; never performed autonomously).

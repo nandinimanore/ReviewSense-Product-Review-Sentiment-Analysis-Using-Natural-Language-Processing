@@ -15,6 +15,7 @@ if str(ROOT) not in sys.path:
 
 from src.data_service import to_safe_csv_bytes  # noqa: E402
 from src.db import init_db, list_products, query_reviews_df, seed_demo_data  # noqa: E402
+from src.integrity_service import score_integrity, summarize_integrity  # noqa: E402
 from src.ml_service import render_highlighted_review_html  # noqa: E402
 
 st.set_page_config(page_title="Review Explorer — ReviewSense", page_icon="🔎", layout="wide")
@@ -36,7 +37,7 @@ default_id = st.session_state.get("active_product_id")
 if default_id not in options:
     default_id = ids[0]
 
-f1, f2, f3, f4 = st.columns([1.8, 1.0, 1.1, 0.9])
+f1, f2, f3, f4, f5 = st.columns([1.8, 1.0, 1.1, 0.9, 0.9])
 selected_id = f1.selectbox(
     "Workspace",
     options=ids,
@@ -46,6 +47,7 @@ selected_id = f1.selectbox(
 sentiment_filter = f2.selectbox("Sentiment", options=["All", "positive", "neutral", "negative"])
 rating_filter = f3.multiselect("Star Rating", options=[1, 2, 3, 4, 5], default=[])
 mismatch_only = f4.toggle("Mismatch Only", value=False)
+suspicious_only = f5.toggle("Suspicious Only", value=False)
 
 keyword = st.text_input("Keyword Search (title or body)", placeholder="e.g., stale, delicious, packaging...")
 
@@ -57,6 +59,23 @@ df = query_reviews_df(
     keyword=keyword or None,
     limit=10_000,
 )
+
+# Screen the fetched reviews for fake/spam/duplicate signals (in-memory).
+df = score_integrity(df)
+if suspicious_only and not df.empty:
+    df = df[df["is_suspicious"]].reset_index(drop=True)
+
+if not df.empty:
+    integrity = summarize_integrity(df)
+    s1, s2, s3, s4 = st.columns(4)
+    s1.metric("Screened Reviews", f"{integrity['total']:,}")
+    s2.metric("Suspicious", f"{integrity['suspicious']:,}", delta_color="inverse")
+    s3.metric("Duplicate Signals", f"{integrity['duplicates']:,}", delta_color="inverse")
+    s4.metric("Burst / Bot Signals", f"{integrity['bursts'] + integrity['over_confident']:,}", delta_color="inverse")
+    st.caption(
+        "Integrity screening flags exact/near-duplicate text, over-confident predictions, reviewer "
+        "bursts, same-day review bursts, and extreme ratings with very short text."
+    )
 
 c_info, c_dl = st.columns([2.2, 1.0])
 c_info.markdown(f"Showing **{len(df):,}** matching reviews.")
@@ -74,6 +93,9 @@ if not df.empty:
         "prob_positive",
         "is_mismatch",
         "mismatch_reason",
+        "is_suspicious",
+        "fake_score",
+        "fake_reason",
         "aspects_text",
         "summary",
         "body",
@@ -104,6 +126,9 @@ display_cols = [
     "sentiment_label",
     "confidence",
     "is_mismatch",
+    "is_suspicious",
+    "fake_score",
+    "fake_reason",
     "aspects_text",
     "summary",
 ]
@@ -116,6 +141,9 @@ st.dataframe(
             "sentiment_label": "Sentiment",
             "confidence": "Confidence",
             "is_mismatch": "Mismatch",
+            "is_suspicious": "Suspicious",
+            "fake_score": "Fake Score",
+            "fake_reason": "Integrity Signals",
             "aspects_text": "Aspects",
             "summary": "Summary",
         }
@@ -137,7 +165,12 @@ for _, row in page_df.iterrows():
     label = str(row["sentiment_label"])
     bg, fg = BADGE_MAP.get(label, ("#F1F5F9", "#334155"))
     stars_txt = f"{int(row['star_rating'])}★" if row["star_rating"] is not None else "N/A"
-    alert_prefix = "⚠️ MISMATCH · " if row["is_mismatch"] else ""
+    prefix_parts = []
+    if row["is_mismatch"]:
+        prefix_parts.append("⚠️ MISMATCH")
+    if row["is_suspicious"]:
+        prefix_parts.append("🚩 SUSPICIOUS")
+    alert_prefix = " · ".join(prefix_parts) + " · " if prefix_parts else ""
     expander_title = (
         f"{alert_prefix}[{label.upper()} {row['confidence']:.0%}] {stars_txt} — "
         f"{row['summary'] or row['body'][:60]}"
@@ -158,6 +191,10 @@ for _, row in page_df.iterrows():
         st.markdown(meta_html, unsafe_allow_html=True)
         if row["is_mismatch"] and row["mismatch_reason"]:
             st.warning(row["mismatch_reason"])
+        if row["is_suspicious"]:
+            st.warning(
+                f"🚩 **Integrity flag** (fake score {int(row['fake_score'])}/100): {row['fake_reason']}"
+            )
         st.markdown(
             f"<div style='margin-top:0.5rem;padding:0.85rem;background:#F8FAFC;"
             f"border:1px solid #E2E8F0;border-radius:8px;line-height:1.65;'>{safe_body_html}</div>",

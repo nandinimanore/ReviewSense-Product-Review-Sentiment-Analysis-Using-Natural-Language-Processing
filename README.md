@@ -10,6 +10,9 @@
 - **Aspect-Based Sentiment Mining:** Tracks 9 product/food dimensions (`taste`, `flavor`, `freshness`, `quality`, `packaging`, `delivery`, `price`, `value`, `ingredients`).
 - **Interactive Sentiment Word Clouds:** Per-sentiment (`positive`/`neutral`/`negative`) and combined word clouds on the Overview Dashboard, rendered from cleaned review text with e-commerce stopword filtering.
 - **Rating-vs-Sentiment Mismatch Detection:** Flags high-star reviews with strongly negative text and low-star reviews with glowing praise.
+- **🚩 Review Integrity / Fake-Spam Detector:** Screens incoming reviews for **exact & near-duplicate text** (MinHash + LSH banding, word 3-shingles, Jaccard confirmation), **over-confident predictions**, **reviewer bursts**, **single-day review floods**, and **extreme-rating short text** — producing a per-review `fake_score` (0–100) and explainable flags on the Review Explorer.
+- **🙃 Sarcasm & Tricky-Review Detector:** Flags ironic reviews where praise wraps a negative event ("*Great machine… broke on day one*"), laughter emoji, gratitude-plus-complaint, quoted praise, and trailing-ellipsis hedging — surfaced with plain-language signals on the Analyze page.
+- **🧭 Sentiment Root-Cause & Aspect Network:** A Plotly co-occurrence graph linking the 9 product aspects, plus a **two-proportion z-test** "Drivers of Change" table that statistically separates **worsening vs improving** aspects between a prior and recent window.
 - **Batch CSV Upload & Persistence:** Auto-maps column aliases (`Text`/`body`/`review`, `Summary`/`title`, `Score`/`rating`, `Time`/`date`, `ProductId`), validates `<= 50 MB` / `<= 25,000 rows`, saves to SQLite (`data/reviewsense.db`) or PostgreSQL (`DATABASE_URL`), and exports formula-injection-safe CSVs.
 - **Auth & Demo Workspace:** `bcrypt`-hashed login/signup plus one-click **Try Demo Workspace** preloaded with **500 real analyzed Amazon Fine Food Reviews**.
 - **Zero Mandatory API Keys:** 100% local core operation. Optional env-gated hooks for `GEMINI_API_KEY` and `HF_TOKEN`.
@@ -61,7 +64,7 @@ reviewsense/
 ├── notebooks/                    # 01_eda_reviews.ipynb & 02_model_benchmark.ipynb
 ├── pages/                        # Overview, Analyze, Explorer, Admin & Model
 ├── scripts/                      # generate_synthetic_reviews.py, preprocess.py, train.py
-├── src/                          # config, text_cleaning, ml, aspect, data, db, auth
+├── src/                          # config, text_cleaning, ml, aspect, data, db, auth, integrity, sarcasm, insight
 ├── tests/                        # Unit & integration pytest suite
 └── app.py                        # Streamlit entrypoint
 ```

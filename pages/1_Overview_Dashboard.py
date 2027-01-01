@@ -18,6 +18,11 @@ if str(ROOT) not in sys.path:
 from src.aspect_service import summarize_aspects  # noqa: E402
 from src.config import get_settings  # noqa: E402
 from src.db import init_db, list_products, query_reviews_df, seed_demo_data  # noqa: E402
+from src.insight_service import (  # noqa: E402
+    build_aspect_cooccurrence,
+    compute_network_layout,
+    compute_root_cause,
+)
 from src.text_cleaning import clean_text  # noqa: E402
 
 st.set_page_config(page_title="Overview Dashboard — ReviewSense", page_icon="📈", layout="wide")
@@ -227,6 +232,116 @@ else:
     with st.expander("View Aspect Metrics Table"):
         st.dataframe(
             aspect_df[["aspect", "total", "positive", "neutral", "negative", "positive_pct", "negative_pct"]],
+            width="stretch",
+            hide_index=True,
+        )
+
+st.divider()
+st.subheader("🧭 Sentiment Root-Cause & Aspect Network")
+st.caption(
+    "Left: which aspects customers mention together. Right: which aspects actually moved the "
+    "negative rate between the most recent window and the equal period before it."
+)
+
+net_left, net_right = st.columns([1.25, 1.0], gap="large")
+
+nodes_df, edges_df = build_aspect_cooccurrence(df["aspects"].tolist())
+with net_left:
+    if nodes_df.empty or edges_df.empty:
+        st.info("Not enough co-occurring aspects in this workspace to draw a network.")
+    else:
+        positions = compute_network_layout(nodes_df)
+        edge_x: list[float | None] = []
+        edge_y: list[float | None] = []
+        for _, edge in edges_df.iterrows():
+            x0, y0 = positions[edge["source"]]
+            x1, y1 = positions[edge["target"]]
+            edge_x += [x0, x1, None]
+            edge_y += [y0, y1, None]
+        max_mentions = max(1, int(nodes_df["mentions"].max()))
+        fig_net = go.Figure()
+        fig_net.add_trace(
+            go.Scatter(
+                x=edge_x,
+                y=edge_y,
+                mode="lines",
+                line={"width": 1.2, "color": "#CBD5E1"},
+                hoverinfo="none",
+                showlegend=False,
+            )
+        )
+        fig_net.add_trace(
+            go.Scatter(
+                x=[positions[a][0] for a in nodes_df["aspect"]],
+                y=[positions[a][1] for a in nodes_df["aspect"]],
+                mode="markers+text",
+                text=nodes_df["aspect"],
+                textposition="top center",
+                textfont={"size": 11},
+                marker={
+                    "size": nodes_df["mentions"],
+                    "sizemode": "area",
+                    "sizeref": 2.0 * max_mentions / (42.0**2),
+                    "color": nodes_df["mentions"],
+                    "colorscale": "Blues",
+                    "showscale": False,
+                    "line": {"color": "#1D4ED8", "width": 1},
+                },
+                hovertext=[
+                    f"{aspect} — {mentions} mentions"
+                    for aspect, mentions in zip(nodes_df["aspect"], nodes_df["mentions"], strict=True)
+                ],
+                hoverinfo="text",
+                showlegend=False,
+            )
+        )
+        fig_net.update_layout(
+            height=430,
+            margin={"t": 10, "b": 10, "l": 10, "r": 10},
+            xaxis={"visible": False},
+            yaxis={"visible": False},
+        )
+        st.plotly_chart(fig_net, width="stretch")
+
+with net_right:
+    root_cause = compute_root_cause(df, recent_days=30, prior_days=30)
+    if root_cause.empty:
+        # Fall back to a data-driven split so shorter demo ranges still yield insight.
+        dated = pd.to_datetime(df["review_date"], errors="coerce").dropna()
+        if not dated.empty:
+            span_days = max(1, int((dated.max() - dated.min()).days))
+            window = max(1, span_days // 2)
+            root_cause = compute_root_cause(df, recent_days=window, prior_days=window)
+
+    if root_cause.empty:
+        st.info("Not enough dated reviews across two comparison windows to compute root-cause drivers.")
+    else:
+        reference = root_cause.attrs.get("reference_date")
+        st.markdown("**Drivers of Change**")
+        if reference is not None:
+            st.caption(f"Comparing the most recent window against the equal period ending {reference}.")
+        worsening = root_cause[root_cause["verdict"] == "Worsening"]
+        if worsening.empty:
+            st.success("No aspect is statistically worsening in the most recent window.")
+        else:
+            top = worsening.iloc[0]
+            st.error(
+                f"Top declining aspect: **{top['aspect']}** — negative share up "
+                f"**{top['delta_pp']:+.1f} pts** (p={top['p_value']:.3f}, n={int(top['recent_total'])})."
+            )
+        st.dataframe(
+            root_cause[
+                [
+                    "aspect",
+                    "prior_total",
+                    "recent_total",
+                    "prior_neg_rate",
+                    "recent_neg_rate",
+                    "delta_pp",
+                    "p_value",
+                    "verdict",
+                ]
+            ].head(8),
             width="stretch",
             hide_index=True,
         )

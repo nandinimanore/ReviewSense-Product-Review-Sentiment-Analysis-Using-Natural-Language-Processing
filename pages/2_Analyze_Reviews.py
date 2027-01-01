@@ -30,6 +30,7 @@ from src.db import (  # noqa: E402
     seed_demo_data,
 )
 from src.ml_service import predict_review, render_highlighted_review_html  # noqa: E402
+from src.sarcasm_service import detect_sarcasm  # noqa: E402
 
 st.set_page_config(page_title="Analyze Reviews — ReviewSense", page_icon="🔍", layout="wide")
 
@@ -54,7 +55,7 @@ tab_single, tab_batch = st.tabs(["Single Review Analyzer", "Batch CSV Uploader"]
 
 with tab_single:
     st.subheader("Try a Sample or Paste Your Own")
-    ex1, ex2, ex3, ex4 = st.columns(4)
+    ex1, ex2, ex3, ex4, ex5 = st.columns(5)
     if ex1.button("😍 Glowing Review", width="stretch"):
         st.session_state["sr_summary"] = "Best coffee beans ever!"
         st.session_state["sr_body"] = (
@@ -80,6 +81,13 @@ with tab_single:
         st.session_state["sr_body"] = (
             "Completely moldy and expired upon arrival. Terrible quality and leaked inside the shipping box. "
             "Waste of money!"
+        )
+        st.session_state["sr_score"] = 5
+    if ex5.button("🙃 Sarcastic", width="stretch"):
+        st.session_state["sr_summary"] = "Thanks for nothing!"
+        st.session_state["sr_body"] = (
+            "Oh great, another 'premium' product. It broke on day one and stopped working immediately. "
+            "Absolutely brilliant quality 👎"
         )
         st.session_state["sr_score"] = 5
 
@@ -108,6 +116,7 @@ with tab_single:
         else:
             res = predict_review(body_in, summary=summary_in, score=score_choice, top_k=8)
             aspects = extract_aspects(f"{summary_in} {body_in}")
+            sarcasm = detect_sarcasm(body_in, summary_in)
             bg, fg, bar_color = BADGE_STYLES[res["label"]]
 
             st.divider()
@@ -127,6 +136,14 @@ with tab_single:
                 )
                 if res["mismatch"]:
                     st.error(f"⚠️ **Rating-vs-Sentiment Mismatch Detected:** {res['mismatch_reason']}")
+
+                if sarcasm["is_sarcastic"]:
+                    st.warning(
+                        f"🙃 **Possible Sarcasm Detected** ({sarcasm['score']:.0%} confidence) — "
+                        "the literal words look positive but the context signals a complaint. "
+                        "Treat the polarity above with caution."
+                    )
+                    st.caption("Signals: " + " · ".join(sarcasm["signals"]))
 
                 st.markdown("**Highlighted Trigger Words** *(green = positive, red = negative)*")
                 raw_display = f"{summary_in} — {body_in}" if summary_in and body_in else (summary_in or body_in)
