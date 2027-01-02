@@ -1,4 +1,4 @@
-"""Page 4 — Admin & Model (Metrics, Confusion Matrix, DB Stats, Audit Logs)."""
+"""Page 4 — Admin & Users (Metrics, Confusion Matrix, Users, DB Stats, Audit Logs)."""
 
 from __future__ import annotations
 
@@ -14,8 +14,17 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from src.auth import is_admin  # noqa: E402
 from src.config import get_settings  # noqa: E402
-from src.db import get_table_counts, init_db, list_audit_logs, seed_demo_data  # noqa: E402
+from src.db import (  # noqa: E402
+    get_table_counts,
+    get_user_activity_stats,
+    init_db,
+    list_audit_logs,
+    list_auth_activity,
+    list_users,
+    seed_demo_data,
+)
 from src.ml_service import load_metadata  # noqa: E402
 from src.ui_theme import (  # noqa: E402
     PALETTE,
@@ -26,7 +35,7 @@ from src.ui_theme import (  # noqa: E402
     style_plotly_fig,
 )
 
-st.set_page_config(page_title="Admin & Model — ReviewSense", page_icon="🛠️", layout="wide")
+st.set_page_config(page_title="Admin & Users — ReviewSense", page_icon="🛠️", layout="wide")
 inject_theme()
 
 # Short display names for the KPI card (full name shown as a tooltip).
@@ -45,8 +54,9 @@ _meta_algorithm = str((meta or {}).get("algorithm", "LogisticRegression"))
 _meta_f1 = float((meta or {}).get("macro_f1", 0.7583))
 render_page_header(
     "Model Ops",
-    "Admin & Model Telemetry",
-    "Model evaluation metrics, benchmark comparison, interactive confusion matrix, database health, and audit log.",
+    "Admin & Users",
+    "Model evaluation metrics, benchmark comparison, interactive confusion matrix, user sign-in "
+    "activity, database health, and audit log.",
     badges=[
         f"{_ALGORITHM_LABELS.get(_meta_algorithm, _meta_algorithm)} v1",
         f"{_meta_f1:.4f} F1",
@@ -187,6 +197,59 @@ with col_info:
     st.write(f"- Mismatch confidence threshold: `{settings.mismatch_threshold}`")
     st.write(f"- `GEMINI_API_KEY`: `{'configured' if settings.has_gemini else 'unset (offline)'}`")
     st.write(f"- `HF_TOKEN`: `{'configured' if settings.has_hf else 'unset (local only)'}`")
+
+st.divider()
+st.subheader("Users & Sign-In Activity")
+_current_user = st.session_state.get("user")
+if not is_admin(_current_user):
+    st.info(
+        "🔒 The **Registered & Signed-In Users** view is restricted to administrators. "
+        "Sign in with an admin account (`admin@reviewsense.local`) to review accounts and "
+        "sign-in activity."
+    )
+else:
+    _stats = get_user_activity_stats()
+    u1, u2, u3, u4 = st.columns(4)
+    with u1:
+        render_kpi_card(
+            "Total Users", f"{_stats['total_users']:,}", icon="👥", accent_color=PALETTE["primary"]
+        )
+    with u2:
+        render_kpi_card(
+            "Signed In Today",
+            f"{_stats['signed_in_today']:,}",
+            icon="✅",
+            accent_color=PALETTE["positive"],
+        )
+    with u3:
+        render_kpi_card(
+            "Total Sign-Ins", f"{_stats['total_sign_ins']:,}", icon="🔑", accent_color=PALETTE["indigo"]
+        )
+    with u4:
+        render_kpi_card(
+            "Active Workspaces",
+            f"{_stats['active_workspaces']:,}",
+            icon="🗂️",
+            accent_color=PALETTE["warn"],
+        )
+
+    st.write("")
+    _col_users, _col_activity = st.columns([1.35, 1.0], gap="large")
+    with _col_users.container(key="rs-panel-users"):
+        panel_label("Registered & Signed-In Users")
+        _users_df = list_users()
+        if _users_df.empty:
+            st.info("No registered users yet.")
+        else:
+            st.dataframe(_users_df, width="stretch", hide_index=True)
+    with _col_activity.container(key="rs-panel-authactivity"):
+        panel_label("Recent Sign-In / Sign-Out Activity")
+        _auth_df = list_auth_activity(limit=25)
+        if _auth_df.empty:
+            st.info("No sign-in activity recorded yet.")
+        else:
+            st.dataframe(_auth_df, width="stretch", hide_index=True)
+    st.caption("Passwords and password hashes are never stored in the audit log or displayed here.")
 
 st.divider()
 st.subheader("Recent Audit Log")

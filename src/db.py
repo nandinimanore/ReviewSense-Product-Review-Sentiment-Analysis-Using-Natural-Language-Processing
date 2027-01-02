@@ -27,7 +27,9 @@ from sqlalchemy import (
     Text,
     create_engine,
     func,
+    inspect,
     select,
+    text,
 )
 from sqlalchemy.orm import (
     DeclarativeBase,
@@ -59,6 +61,8 @@ class User(Base):
     role: Mapped[str] = mapped_column(String(32), nullable=False, default="user")
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=_utcnow_naive, nullable=False)
+    last_login_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    login_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
 
     products: Mapped[list[Product]] = relationship(back_populates="owner")
 
@@ -191,7 +195,33 @@ def init_db(database_url: str | None = None) -> Engine:
     """Create all database tables if they do not exist and return the engine."""
     engine = get_engine(database_url)
     Base.metadata.create_all(engine)
+    _ensure_user_activity_columns(engine)
     return engine
+
+
+# Columns added to `users` after the first release. `create_all` never alters an
+# existing table, so pre-existing SQLite/PostgreSQL databases are upgraded in
+# place here. DDL types are kept portable across both backends.
+_USER_ACTIVITY_COLUMNS: dict[str, str] = {
+    "last_login_at": "TIMESTAMP",
+    "login_count": "INTEGER NOT NULL DEFAULT 0",
+}
+
+
+def _ensure_user_activity_columns(engine: Engine) -> None:
+    """Add missing sign-in tracking columns to an existing `users` table safely."""
+    inspector = inspect(engine)
+    if "users" not in inspector.get_table_names():
+        return
+    existing = {column["name"] for column in inspector.get_columns("users")}
+    missing = {
+        name: ddl for name, ddl in _USER_ACTIVITY_COLUMNS.items() if name not in existing
+    }
+    if not missing:
+        return
+    with engine.begin() as connection:
+        for name, ddl in missing.items():
+            connection.execute(text(f"ALTER TABLE users ADD COLUMN {name} {ddl}"))
 
 
 @contextmanager
@@ -571,4 +601,118 @@ def list_audit_logs(limit: int = 100, database_url: str | None = None) -> pd.Dat
                 }
                 for r in rows
             ]
+        )
+
+
+# Event types that make up the admin "Recent Sign-In / Sign-Out Activity" table.
+_AUTH_EVENT_TYPES = ("user_signed_in", "user_signed_out", "user_registered", "login_failed")
+
+# Display columns for the admin user table — `password_hash` is deliberately absent.
+_USER_TABLE_COLUMNS = [
+    "ID",
+    "Full Name",
+    "Email",
+    "Role",
+    "Created At",
+    "Last Sign-In",
+    "Sign-In Count",
+]
+
+
+def mark_user_sign_in(session: Session, user: User) -> None:
+    """Stamp the current sign-in time and increment the sign-in counter."""
+    user.last_login_at = _utcnow_naive()
+    user.login_count = int(user.login_count or 0) + 1
+    session.flush()
+
+
+def record_sign_out(
+    user_id: int | None,
+    actor_email: str | None = None,
+    *,
+    database_url: str | None = None,
+) -> None:
+    """Log a `user_signed_out` audit event (credentials are never recorded)."""
+    with get_session(database_url) as session:
+        log_audit_event(
+            session,
+            "user_signed_out",
+            user_id=user_id,
+            actor_email=actor_email,
+            entity_type="user",
+            entity_id=str(user_id) if user_id is not None else None,
+            details="User signed out",
+        )
+
+
+def list_users(database_url: str | None = None) -> pd.DataFrame:
+    """Return every registered user for the admin view.
+
+    Only non-sensitive profile columns are selected into the frame; the stored
+    ``password_hash`` is never read or exposed.
+    """
+    with get_session(database_url) as session:
+        users = session.scalars(select(User).order_by(User.id.asc())).all()
+        return pd.DataFrame(
+            [
+                {
+                    "ID": u.id,
+                    "Full Name": u.display_name,
+                    "Email": u.email,
+                    "Role": u.role,
+                    "Created At": u.created_at,
+                    "Last Sign-In": u.last_login_at,
+                    "Sign-In Count": int(u.login_count or 0),
+                }
+                for u in users
+            ],
+            columns=_USER_TABLE_COLUMNS,
+        )
+
+
+def get_user_activity_stats(database_url: str | None = None) -> dict[str, int]:
+    """Return KPI counts backing the admin Users & Sign-In Activity section."""
+    start_of_today = datetime.now(timezone.utc).replace(
+        hour=0, minute=0, second=0, microsecond=0, tzinfo=None
+    )
+    with get_session(database_url) as session:
+        total_users = int(session.scalar(select(func.count(User.id))) or 0)
+        signed_in_today = int(
+            session.scalar(
+                select(func.count(User.id)).where(User.last_login_at >= start_of_today)
+            )
+            or 0
+        )
+        total_sign_ins = int(
+            session.scalar(select(func.coalesce(func.sum(User.login_count), 0))) or 0
+        )
+        active_workspaces = int(session.scalar(select(func.count(Product.id))) or 0)
+    return {
+        "total_users": total_users,
+        "signed_in_today": signed_in_today,
+        "total_sign_ins": total_sign_ins,
+        "active_workspaces": active_workspaces,
+    }
+
+
+def list_auth_activity(limit: int = 50, database_url: str | None = None) -> pd.DataFrame:
+    """Return recent sign-in / sign-out / registration events from `audit_logs`."""
+    with get_session(database_url) as session:
+        rows = session.scalars(
+            select(AuditLog)
+            .where(AuditLog.event_type.in_(_AUTH_EVENT_TYPES))
+            .order_by(AuditLog.created_at.desc(), AuditLog.id.desc())
+            .limit(limit)
+        ).all()
+        return pd.DataFrame(
+            [
+                {
+                    "Timestamp": r.created_at,
+                    "Event": r.event_type,
+                    "User": r.actor_email or "system",
+                    "Details": r.details or "",
+                }
+                for r in rows
+            ],
+            columns=["Timestamp", "Event", "User", "Details"],
         )

@@ -293,6 +293,21 @@ section[data-testid="stSidebar"] [data-testid="stSidebarNav"] a[aria-current="pa
 }
 .rs-brand-sub { color: #93C5FD; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.02em; }
 
+/* --- Sidebar signed-in user card -------------------------------------- */
+section[data-testid="stSidebar"] .rs-user-card {
+    display: flex; flex-direction: column; gap: 0.1rem;
+    padding: 0.7rem 0.8rem; border-radius: 14px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(148, 163, 184, 0.20);
+}
+section[data-testid="stSidebar"] .rs-user-name {
+    color: #FFFFFF !important; font-weight: 700; font-size: 0.95rem; line-height: 1.2;
+}
+section[data-testid="stSidebar"] .rs-user-email {
+    color: #94A3B8 !important; font-size: 0.72rem; word-break: break-all;
+}
+section[data-testid="stSidebar"] .rs-user-role { margin-top: 0.35rem; }
+
 /* --- Gradient hero / page header -------------------------------------- */
 .rs-ph {
     position: relative;

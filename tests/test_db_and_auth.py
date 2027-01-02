@@ -5,15 +5,26 @@ from __future__ import annotations
 from pathlib import Path
 
 import pandas as pd
+from sqlalchemy import inspect, text
 
-from src.auth import authenticate_user, hash_password, is_admin, register_user, verify_password
+from src.auth import (
+    authenticate_user,
+    hash_password,
+    is_admin,
+    register_user,
+    sign_out_user,
+    verify_password,
+)
 from src.db import (
     create_product,
     get_session,
     get_table_counts,
+    get_user_activity_stats,
     init_db,
     list_audit_logs,
+    list_auth_activity,
     list_products,
+    list_users,
     query_reviews_df,
     save_analysis_batch,
     seed_demo_data,
@@ -26,6 +37,12 @@ SYNTHETIC_CSV = ROOT / "data" / "sample" / "synthetic_reviews.csv"
 
 def _tmp_db_url(tmp_path: Path) -> str:
     return f"sqlite:///{(tmp_path / 'test_reviewsense.db').as_posix()}"
+
+
+def _audit_event_types(database_url: str) -> list[str]:
+    """Return the event types recorded in `audit_logs`."""
+    logs = list_audit_logs(limit=500, database_url=database_url)
+    return [] if logs.empty else logs["event_type"].tolist()
 
 
 def test_bcrypt_hashing_and_verification() -> None:
@@ -111,3 +128,115 @@ def test_seed_demo_data_is_idempotent(tmp_path: Path) -> None:
     counts_second = get_table_counts(db_url)
     assert counts_second["reviews"] == 500
     assert counts_second["predictions"] == 500
+
+
+def test_signup_creates_user_record_and_audit_event(tmp_path: Path) -> None:
+    """Sign-up must persist the account and log a `user_registered` audit event."""
+    db_url = _tmp_db_url(tmp_path)
+
+    ok, msg, user = register_user(
+        "signup@test.local", "Password123!", "Sign Up", database_url=db_url
+    )
+    assert ok is True and user is not None
+    assert msg == "Account created successfully."
+
+    users_df = list_users(db_url)
+    assert "signup@test.local" in users_df["Email"].tolist()
+    row = users_df[users_df["Email"] == "signup@test.local"].iloc[0]
+    assert row["Role"] == "user"
+    # Sign-up itself is the first sign-in, so the counter starts at 1.
+    assert int(row["Sign-In Count"]) == 1
+    assert pd.notna(row["Last Sign-In"])
+
+    assert "user_registered" in _audit_event_types(db_url)
+
+
+def test_signin_updates_activity_and_logs_audit_event(tmp_path: Path) -> None:
+    """Every successful sign-in bumps `login_count`, stamps `last_login_at`, logs an event."""
+    db_url = _tmp_db_url(tmp_path)
+    register_user("tracked@test.local", "Password123!", "Tracked User", database_url=db_url)
+
+    assert authenticate_user("tracked@test.local", "Password123!", database_url=db_url) is not None
+    assert authenticate_user("tracked@test.local", "Password123!", database_url=db_url) is not None
+    # A failed attempt must not change the counters.
+    assert authenticate_user("tracked@test.local", "WrongPass", database_url=db_url) is None
+
+    row = list_users(db_url).set_index("Email").loc["tracked@test.local"]
+    # 1 (sign-up) + 2 successful sign-ins.
+    assert int(row["Sign-In Count"]) == 3
+    assert pd.notna(row["Last Sign-In"])
+
+    events = _audit_event_types(db_url)
+    assert events.count("user_signed_in") == 2
+    assert "login_success" not in events
+
+    stats = get_user_activity_stats(db_url)
+    assert stats["total_users"] == 1
+    assert stats["signed_in_today"] == 1
+    assert stats["total_sign_ins"] == 3
+
+
+def test_signout_logs_audit_event(tmp_path: Path) -> None:
+    """Sign-out must append a `user_signed_out` row to `audit_logs`."""
+    db_url = _tmp_db_url(tmp_path)
+    _, _, user = register_user("exit@test.local", "Password123!", "Exit User", database_url=db_url)
+    assert user is not None
+
+    sign_out_user(user, database_url=db_url)
+
+    assert "user_signed_out" in _audit_event_types(db_url)
+
+    activity = list_auth_activity(database_url=db_url)
+    assert "user_signed_out" in activity["Event"].tolist()
+
+
+def test_user_queries_never_expose_password_hash(tmp_path: Path) -> None:
+    """Neither the admin user table nor the audit log may leak password material."""
+    db_url = _tmp_db_url(tmp_path)
+    seed_demo_data(db_url)
+
+    users_df = list_users(db_url)
+    assert not users_df.empty
+    assert list(users_df.columns) == [
+        "ID",
+        "Full Name",
+        "Email",
+        "Role",
+        "Created At",
+        "Last Sign-In",
+        "Sign-In Count",
+    ]
+    assert not any("password" in str(column).lower() for column in users_df.columns)
+    assert "$2b$" not in users_df.to_csv(index=False)
+
+    logs_df = list_audit_logs(database_url=db_url)
+    audit_blob = "" if logs_df.empty else logs_df.to_csv(index=False).lower()
+    assert "password_hash" not in audit_blob
+    assert "$2b$" not in audit_blob
+
+
+def test_init_db_upgrades_legacy_users_table(tmp_path: Path) -> None:
+    """Databases created before sign-in tracking existed are migrated in place."""
+    db_url = _tmp_db_url(tmp_path)
+    engine = init_db(db_url)
+
+    # Simulate a legacy schema by removing the two newer columns.
+    with engine.begin() as connection:
+        connection.execute(text("ALTER TABLE users DROP COLUMN last_login_at"))
+        connection.execute(text("ALTER TABLE users DROP COLUMN login_count"))
+
+    legacy_columns = {column["name"] for column in inspect(engine).get_columns("users")}
+    assert "last_login_at" not in legacy_columns
+    assert "login_count" not in legacy_columns
+
+    init_db(db_url)  # re-running startup must backfill the missing columns
+
+    migrated_columns = {column["name"] for column in inspect(engine).get_columns("users")}
+    assert {"last_login_at", "login_count"} <= migrated_columns
+
+    # And the upgraded table keeps working end to end.
+    ok, _, user = register_user("legacy@test.local", "Password123!", "Legacy", database_url=db_url)
+    assert ok is True and user is not None
+    assert authenticate_user("legacy@test.local", "Password123!", database_url=db_url) is not None
+    row = list_users(db_url).set_index("Email").loc["legacy@test.local"]
+    assert int(row["Sign-In Count"]) == 2

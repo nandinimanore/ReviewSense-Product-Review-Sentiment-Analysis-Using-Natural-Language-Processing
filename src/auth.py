@@ -8,7 +8,7 @@ from typing import Any
 import bcrypt
 from sqlalchemy import select
 
-from src.db import User, get_session, log_audit_event
+from src.db import User, get_session, log_audit_event, mark_user_sign_in, record_sign_out
 
 _EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 _BCRYPT_MAX_BYTES = 72
@@ -74,6 +74,7 @@ def register_user(
         )
         session.add(user)
         session.flush()
+        mark_user_sign_in(session, user)
         log_audit_event(
             session,
             "user_registered",
@@ -118,9 +119,10 @@ def authenticate_user(
                 details="Invalid password attempt",
             )
             return None
+        mark_user_sign_in(session, user)
         log_audit_event(
             session,
-            "login_success",
+            "user_signed_in",
             user_id=user.id,
             actor_email=user.email,
             entity_type="user",
@@ -135,6 +137,22 @@ def authenticate_user(
         }
 
 
+def sign_out_user(
+    user: dict[str, Any] | None,
+    *,
+    database_url: str | None = None,
+) -> None:
+    """Log a `user_signed_out` audit event for the session that just ended."""
+    if not user:
+        return
+    raw_id = user.get("id")
+    record_sign_out(
+        int(raw_id) if raw_id is not None else None,
+        user.get("email"),
+        database_url=database_url,
+    )
+
+
 def get_demo_user(database_url: str | None = None) -> dict[str, Any] | None:
     """Return the seeded demo user profile for instant exploration."""
     with get_session(database_url) as session:
@@ -146,6 +164,7 @@ def get_demo_user(database_url: str | None = None) -> dict[str, Any] | None:
             "email": user.email,
             "display_name": user.display_name,
             "role": user.role,
+            "is_demo": True,
         }
 
 

@@ -1,4 +1,9 @@
-"""ReviewSense — Multi-page Streamlit Entrypoint (Home, Auth Gate, Workspace Selector)."""
+"""ReviewSense — Streamlit entrypoint & router (Home, Auth Gate, Workspace Selector).
+
+Pages are declared explicitly through :func:`streamlit.navigation` so the
+sidebar shows clean, human labels ("Home" instead of the lowercase "app"
+filename label) while every existing page keeps its original URL path.
+"""
 
 from __future__ import annotations
 
@@ -12,7 +17,13 @@ ROOT = Path(__file__).resolve().parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from src.auth import authenticate_user, get_demo_user, is_admin, register_user  # noqa: E402
+from src.auth import (  # noqa: E402
+    authenticate_user,
+    get_demo_user,
+    is_admin,
+    register_user,
+    sign_out_user,
+)
 from src.config import get_settings  # noqa: E402
 from src.db import create_product, get_table_counts, init_db, list_products, seed_demo_data  # noqa: E402
 from src.ui_theme import (  # noqa: E402
@@ -31,6 +42,13 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
+# Every session-state key that makes up "who is signed in". Sign Out clears the
+# whole set, so the app drops straight back to the Home / Sign In screen.
+_AUTH_SESSION_KEYS = ("user", "role", "authenticated", "active_product_id")
+
+# Explicit page registry (short handle -> st.Page), populated by `_register_pages`.
+_PAGES: dict[str, st.Page] = {}
+
 
 @st.cache_resource(show_spinner="Initializing ReviewSense workspace database...")
 def _bootstrap_database() -> bool:
@@ -46,7 +64,48 @@ def _ensure_session_defaults() -> None:
         st.session_state["active_product_id"] = None
 
 
-def _render_sidebar() -> None:
+def _register_pages() -> list[st.Page]:
+    """Build the sidebar page list, in display order, with explicit clean titles."""
+    _PAGES.clear()
+    _PAGES.update(
+        {
+            "home": st.Page(_render_home, title="Home", icon="🏠", default=True),
+            "overview": st.Page(
+                "pages/1_Overview_Dashboard.py", title="Overview Dashboard", icon="📈"
+            ),
+            "analyze": st.Page("pages/2_Analyze_Reviews.py", title="Analyze Reviews", icon="🔍"),
+            "explorer": st.Page("pages/3_Review_Explorer.py", title="Review Explorer", icon="🔎"),
+            "compare": st.Page("pages/5_Compare_Products.py", title="Compare Products", icon="⚖️"),
+            "admin": st.Page("pages/4_Admin_and_Model.py", title="Admin & Users", icon="🛠️"),
+        }
+    )
+    return list(_PAGES.values())
+
+
+def _role_badge_label(user: dict) -> str:
+    """Sidebar role badge text: ``User`` / ``Admin`` / ``Demo``."""
+    if user.get("is_demo"):
+        return "Demo"
+    return "Admin" if is_admin(user) else "User"
+
+
+def _sign_out(active_page_key: str) -> None:
+    """Log the sign-out, clear every auth key, and return to the Home / Sign In gate."""
+    user = st.session_state.get("user")
+    if user:
+        sign_out_user(user)
+
+    for key in _AUTH_SESSION_KEYS:
+        st.session_state.pop(key, None)
+
+    # Sign Out sits in the shared sidebar, so it can be pressed from any page.
+    # Switching back to Home guarantees the Sign In screen is shown immediately.
+    if active_page_key != "home" and "home" in _PAGES:
+        st.switch_page(_PAGES["home"])
+    st.rerun()
+
+
+def _render_sidebar(active_page_key: str) -> None:
     settings = get_settings()
     with st.sidebar:
         sidebar_brand(settings.app_name, f"v{settings.version} · Sentiment Intelligence")
@@ -54,12 +113,14 @@ def _render_sidebar() -> None:
 
         user = st.session_state.get("user")
         if user:
-            role_label = "Admin" if is_admin(user) else "Analyst"
             st.markdown(
-                f"**{html.escape(user['display_name'])}**  \n{badge(role_label)}",
+                f'<div class="rs-user-card">'
+                f'<div class="rs-user-name">{html.escape(str(user["display_name"]))}</div>'
+                f'<div class="rs-user-email">{html.escape(str(user["email"]))}</div>'
+                f'<div class="rs-user-role">{badge(_role_badge_label(user))}</div>'
+                f"</div>",
                 unsafe_allow_html=True,
             )
-            st.caption(user["email"])
 
             products = list_products()
             if products:
@@ -97,10 +158,8 @@ def _render_sidebar() -> None:
                             st.rerun()
 
             st.divider()
-            if st.button("Sign Out", width="stretch"):
-                st.session_state["user"] = None
-                st.session_state["active_product_id"] = None
-                st.rerun()
+            if st.button("Sign Out", type="primary", width="stretch"):
+                _sign_out(active_page_key)
         else:
             st.info("Sign in or click **Try Demo Workspace** to explore preloaded insights.")
 
@@ -224,17 +283,17 @@ def _render_home_signed_in() -> None:
     st.subheader("Quick Navigation")
     c1, c2, c3, c4 = st.columns(4)
     with c1:
-        st.page_link("pages/1_Overview_Dashboard.py", label="📈 Overview Dashboard", width="stretch")
+        st.page_link(_PAGES["overview"], label="📈 Overview Dashboard", width="stretch")
         st.caption("KPIs, Donut, Trends, and Aspect sentiment bars.")
     with c2:
-        st.page_link("pages/2_Analyze_Reviews.py", label="🔍 Analyze Reviews", width="stretch")
+        st.page_link(_PAGES["analyze"], label="🔍 Analyze Reviews", width="stretch")
         st.caption("Single review live highlighter & Batch CSV uploader.")
     with c3:
-        st.page_link("pages/3_Review_Explorer.py", label="🔎 Review Explorer", width="stretch")
+        st.page_link(_PAGES["explorer"], label="🔎 Review Explorer", width="stretch")
         st.caption("Search, filter mismatches & formula-safe CSV export.")
     with c4:
-        st.page_link("pages/4_Admin_and_Model.py", label="🛠️ Admin & Model", width="stretch")
-        st.caption("Confusion matrix, benchmarks, DB stats & audit log.")
+        st.page_link(_PAGES["admin"], label="🛠️ Admin & Users", width="stretch")
+        st.caption("Confusion matrix, benchmarks, sign-in activity & audit log.")
 
     st.write("")
     with st.expander("Your Workspaces Summary", expanded=True):
@@ -257,16 +316,23 @@ def _render_home_signed_in() -> None:
             st.info("No workspaces yet. Create one from the sidebar.")
 
 
-def main() -> None:
-    inject_theme()
-    _bootstrap_database()
-    _ensure_session_defaults()
-    _render_sidebar()
-
+def _render_home() -> None:
+    """Home page: sign-in gate when signed out, workspace overview when signed in."""
     if st.session_state.get("user") is None:
         _render_auth_gate()
     else:
         _render_home_signed_in()
+
+
+def main() -> None:
+    inject_theme()
+    _bootstrap_database()
+    _ensure_session_defaults()
+
+    page = st.navigation(_register_pages(), position="sidebar")
+    active_page_key = next((key for key, value in _PAGES.items() if value is page), "home")
+    _render_sidebar(active_page_key)
+    page.run()
 
 
 if __name__ == "__main__":
